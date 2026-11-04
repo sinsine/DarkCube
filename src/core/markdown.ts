@@ -73,7 +73,9 @@ export interface MdTransform {
   end: number
 }
 
-/** 对选中文本应用 Markdown 操作，返回新文本与光标选区 */
+/** 对选中文本应用 Markdown 操作，返回新文本与光标位置
+ *  约定：返回的 start === end，即插入格式后不选中任何内容，
+ *  用户点完按钮可以直接继续打字。 */
 export function transformMarkdown(text: string, selStart: number, selEnd: number, op: MdOp): MdTransform {
   const sel = text.slice(selStart, selEnd)
 
@@ -88,23 +90,23 @@ export function transformMarkdown(text: string, selStart: number, selEnd: number
       return wrap('`', '`')
     case 'link': {
       if (sel) {
-        return {
-          value: text.slice(0, selStart) + '[' + sel + '](https://)' + text.slice(selEnd),
-          start: selStart + 1,
-          end: selEnd + 1
-        }
+        const inserted = '[' + sel + '](https://)'
+        const p = selStart + inserted.length
+        return { value: text.slice(0, selStart) + inserted + text.slice(selEnd), start: p, end: p }
       }
-      const v = text.slice(0, selStart) + '[链接文字](https://)' + text.slice(selEnd)
-      return { value: v, start: selStart + 1, end: selStart + 5 }
+      // 无选区：插入空链接模板，光标落在方括号内
+      const p = selStart + 1
+      return { value: text.slice(0, selStart) + '[](https://)' + text.slice(selEnd), start: p, end: p }
     }
     case 'codeblock': {
       if (sel) {
         const before = '\n```\n'
         const after = '\n```\n'
+        const p = selStart + before.length + sel.length
         return {
           value: text.slice(0, selStart) + before + sel + after + text.slice(selEnd),
-          start: selStart + before.length,
-          end: selEnd + before.length
+          start: p,
+          end: p
         }
       }
       const v = text.slice(0, selStart) + '\n```\n\n```\n' + text.slice(selEnd)
@@ -134,10 +136,12 @@ export function transformMarkdown(text: string, selStart: number, selEnd: number
 
   function wrap(before: string, after: string): MdTransform {
     if (sel) {
+      // 光标落在被包裹内容之后、结尾标记之前，可继续往里打字
+      const p = selEnd + before.length
       return {
         value: text.slice(0, selStart) + before + sel + after + text.slice(selEnd),
-        start: selStart + before.length,
-        end: selEnd + before.length
+        start: p,
+        end: p
       }
     }
     const p = selStart + before.length
@@ -153,10 +157,12 @@ export function transformMarkdown(text: string, selStart: number, selEnd: number
     const allPrefixed = lines.length > 0 && lines.every((l) => l.startsWith(prefix))
     const newLines = lines.map((l) => (allPrefixed ? l.slice(prefix.length) : prefix + l))
     const joined = newLines.join('\n')
+    // 光标落在整块末尾，不再整行选中（否则接着打字会把内容替换掉）
+    const p = lineStart + joined.length
     return {
       value: text.slice(0, lineStart) + joined + text.slice(lineEnd),
-      start: lineStart,
-      end: lineStart + joined.length
+      start: p,
+      end: p
     }
   }
 }

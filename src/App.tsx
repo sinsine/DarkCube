@@ -7,6 +7,8 @@ import { friendlyGitHubError } from './core/github/api'
 import { checkLatestRelease, isNewer, RELEASES_URL, type ReleaseInfo } from './core/update'
 import { isCnyPeriod } from './core/lunar'
 import { isNativeApp, getLegacyDataPath } from './core/platform'
+import { applyFonts, loadFonts, saveFonts, type FontConfig } from './core/fonts'
+import { applyZoom, loadZoom, nextZoom, saveZoom, ZOOM_DEFAULT } from './core/zoom'
 import { t, useLang } from './core/i18n'
 import { version } from '../package.json'
 import { LiquidBackground } from './ui/components/LiquidBackground'
@@ -45,6 +47,9 @@ export default function App() {
   )
   // 彩蛋皮肤开关（本地持久化，默认开启）
   const [easterEgg, setEasterEgg] = useState(() => localStorage.getItem('darkcube-easter-egg') !== '0')
+  // 字体与界面缩放（渲染前已在 main.tsx 应用，这里负责后续变更持久化）
+  const [fonts, setFonts] = useState<FontConfig>(() => loadFonts())
+  const [zoom, setZoomState] = useState<number>(() => loadZoom())
 
   // 启动：检查更新（新版本优先于免责声明；首次启动且有更新时，免责声明在更新弹窗关闭后出现）
   const updatePendingDisclaimer = useRef(false)
@@ -273,6 +278,39 @@ export default function App() {
     localStorage.setItem('darkcube-easter-egg', easterEgg ? '1' : '0')
   }, [easterEgg])
 
+  // 字体：变更即应用并持久化
+  useEffect(() => {
+    applyFonts(fonts)
+    saveFonts(fonts)
+  }, [fonts])
+
+  // 界面缩放：变更即应用并持久化
+  useEffect(() => {
+    applyZoom(zoom)
+    saveZoom(zoom)
+  }, [zoom])
+
+  // Ctrl + 滚轮缩放界面（触控板双指捏合同样会带 ctrlKey），Ctrl+0 复位
+  useEffect(() => {
+    const onWheel = (e: WheelEvent) => {
+      if (!e.ctrlKey) return
+      e.preventDefault()
+      setZoomState((z) => nextZoom(z, e.deltaY < 0 ? 1 : -1))
+    }
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === '0') {
+        e.preventDefault()
+        setZoomState(ZOOM_DEFAULT)
+      }
+    }
+    window.addEventListener('wheel', onWheel, { passive: false })
+    window.addEventListener('keydown', onKeyDown)
+    return () => {
+      window.removeEventListener('wheel', onWheel)
+      window.removeEventListener('keydown', onKeyDown)
+    }
+  }, [])
+
   // 中国新年彩蛋皮肤：开关开启且日期处于农历除夕～正月初七时激活
   useEffect(() => {
     const apply = () => {
@@ -473,6 +511,10 @@ export default function App() {
               onToggleTheme={toggleTheme}
               easterEgg={easterEgg}
               onToggleEasterEgg={() => setEasterEgg((v) => !v)}
+              fonts={fonts}
+              onChangeFonts={setFonts}
+              zoom={zoom}
+              onChangeZoom={setZoomState}
               onEntriesChanged={refreshEntries}
               onShowDisclaimer={() => setDisclaimerOpen(true)}
             />

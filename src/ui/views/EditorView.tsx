@@ -26,6 +26,14 @@ type SaveStatus = 'idle' | 'saving' | 'saved' | 'error'
 type Mode = 'edit' | 'preview'
 
 const SAVE_DELAY = 600
+/** 撤销栈上限与同一次输入合并窗口 */
+const UNDO_LIMIT = 200
+const COALESCE_MS = 500
+
+interface Snapshot {
+  text: string
+  sel: number
+}
 
 export function EditorView({
   date,
@@ -51,6 +59,12 @@ export function EditorView({
   const textRef = useRef(text)
   const taRef = useRef<HTMLTextAreaElement | null>(null)
   textRef.current = text
+  // 撤销 / 重做历史：记录文本与光标位置
+  const histRef = useRef<{ stack: Snapshot[]; index: number }>({
+    stack: [{ text: entry?.body ?? '', sel: 0 }],
+    index: 0
+  })
+  const lastEditRef = useRef(0)
 
   // 日期变化：先立即落盘旧日期的未保存内容
   useEffect(() => {
@@ -65,14 +79,70 @@ export function EditorView({
 
   // 载入新日期的内容
   useEffect(() => {
-    setText(entry?.body ?? '')
+    const body = entry?.body ?? ''
+    setText(body)
     setStatus(entry ? 'saved' : 'idle')
     setMode(initialMode ?? 'edit')
     setDateJumpOpen(false)
+    // 切日期时清空撤销历史
+    histRef.current = { stack: [{ text: body, sel: 0 }], index: 0 }
+    lastEditRef.current = 0
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [date])
 
+  /** 写入一条历史快照；连续输入在 500ms 内合并为一次，Ctrl+Z 时按「一轮输入」回退 */
+  function recordHistory(next: string, sel: number, force = false) {
+    const h = histRef.current
+    const now = Date.now()
+    const current = h.stack[h.index]
+    if (current && current.text === next) return
+    if (!force && now - lastEditRef.current < COALESCE_MS && h.index > 0) {
+      h.stack[h.index] = { text: next, sel }
+    } else {
+      // 有新输入时丢弃重做分支
+      h.stack = h.stack.slice(0, h.index + 1)
+      h.stack.push({ text: next, sel })
+      if (h.stack.length > UNDO_LIMIT) h.stack.shift()
+      h.index = h.stack.length - 1
+    }
+    lastEditRef.current = now
+  }
+
+  /** 把历史快照写回编辑器（含光标恢复与自动保存） */
+  function restoreSnapshot(snap: Snapshot) {
+    setText(snap.text)
+    setStatus('saving')
+    if (timer.current !== undefined) clearTimeout(timer.current)
+    timer.current = window.setTimeout(() => void doSave(date, snap.text), SAVE_DELAY)
+    requestAnimationFrame(() => {
+      const ta = taRef.current
+      if (!ta) return
+      const pos = Math.min(Math.max(snap.sel, 0), snap.text.length)
+      ta.focus()
+      ta.setSelectionRange(pos, pos)
+    })
+  }
+
+  function undo(): boolean {
+    const h = histRef.current
+    if (h.index <= 0) return false
+    h.index -= 1
+    restoreSnapshot(h.stack[h.index])
+    lastEditRef.current = 0
+    return true
+  }
+
+  function redo(): boolean {
+    const h = histRef.current
+    if (h.index >= h.stack.length - 1) return false
+    h.index += 1
+    restoreSnapshot(h.stack[h.index])
+    lastEditRef.current = 0
+    return true
+  }
+
   function handleChange(v: string) {
+    recordHistory(v, taRef.current?.selectionStart ?? v.length)
     setText(v)
     setStatus('saving')
     if (timer.current !== undefined) clearTimeout(timer.current)
@@ -84,6 +154,7 @@ export function EditorView({
     const ta = taRef.current
     if (!ta) return
     const { value, start, end } = transformMarkdown(text, ta.selectionStart, ta.selectionEnd, op)
+    recordHistory(value, start, true)
     setText(value)
     setStatus('saving')
     if (timer.current !== undefined) clearTimeout(timer.current)
@@ -354,6 +425,16 @@ export function EditorView({
             className="editor__body"
             value={text}
             onChange={(e) => handleChange(e.target.value)}
+            onKeyDown={(e) => {
+              // Ctrl/Cmd+Z 撤销，Shift+Ctrl/Cmd+Z（或 Ctrl+Y）重做
+              if (!e.ctrlKey && !e.metaKey) return
+              const key = e.key.toLowerCase()
+              if (key === 'z') {
+                if (e.shiftKey ? redo() : undo()) e.preventDefault()
+              } else if (key === 'y' && !e.shiftKey) {
+                if (redo()) e.preventDefault()
+              }
+            }}
             placeholder={t('editor.placeholder')}
             spellCheck={false}
           />

@@ -4,8 +4,11 @@ import { todayStr, isValidDateStr } from '../../core/date'
 import { db } from '../../core/db'
 import { GITHUB_URL, RELEASES_URL, checkLatestRelease, isNewer, type ReleaseInfo } from '../../core/update'
 import { addCustomLang, getAllLangs, getLang, removeCustomLang, setLang, t, type CustomLang } from '../../core/i18n'
+import { nextZoom, ZOOM_DEFAULT, ZOOM_MAX, ZOOM_MIN } from '../../core/zoom'
+import type { FontConfig } from '../../core/fonts'
 import { version } from '../../../package.json'
 import { ChangelogDialog } from '../components/ChangelogDialog'
+import { FontSelect } from '../components/FontSelect'
 
 interface SettingsViewProps {
   settings: GitHubSettings | null
@@ -25,6 +28,12 @@ interface SettingsViewProps {
   /** 彩蛋皮肤开关（特定日期触发主题配色） */
   easterEgg: boolean
   onToggleEasterEgg: () => void
+  /** 字体设置（界面 / 正文 / 标题 / 代码） */
+  fonts: FontConfig
+  onChangeFonts: (f: FontConfig) => void
+  /** 界面缩放倍率 */
+  zoom: number
+  onChangeZoom: (z: number) => void
   /** 导入等数据变更后通知上层刷新条目 */
   onEntriesChanged: () => void
   /** 打开免责声明（由 App 统一管理，用于首次使用弹窗） */
@@ -83,6 +92,10 @@ export function SettingsView({
   onToggleTheme,
   easterEgg,
   onToggleEasterEgg,
+  fonts,
+  onChangeFonts,
+  zoom,
+  onChangeZoom,
   onEntriesChanged,
   onShowDisclaimer
 }: SettingsViewProps) {
@@ -455,6 +468,73 @@ export function SettingsView({
               onClick={onToggleEasterEgg}
               aria-label={t('settings.easterEgg')}
             />
+          </div>
+
+          {/* 字体 */}
+          <div className="row row--block">
+            <div className="row__main">
+              <div className="row__title">{t('settings.fonts')}</div>
+              <div className="row__desc">{t('settings.fontsDesc')}</div>
+            </div>
+            <div className="font-grid">
+              <FontSelect
+                label={t('settings.fontUi')}
+                value={fonts.ui}
+                onChange={(v) => onChangeFonts({ ...fonts, ui: v })}
+                previewVar="--font-ui"
+              />
+              <FontSelect
+                label={t('settings.fontBody')}
+                value={fonts.body}
+                onChange={(v) => onChangeFonts({ ...fonts, body: v })}
+                previewVar="--font-body"
+              />
+              <FontSelect
+                label={t('settings.fontHeading')}
+                value={fonts.heading}
+                onChange={(v) => onChangeFonts({ ...fonts, heading: v })}
+                previewVar="--font-heading"
+              />
+              <FontSelect
+                label={t('settings.fontMono')}
+                value={fonts.mono}
+                onChange={(v) => onChangeFonts({ ...fonts, mono: v })}
+                previewVar="--font-mono"
+              />
+            </div>
+          </div>
+
+          {/* 界面缩放 */}
+          <div className="row">
+            <div className="row__main">
+              <div className="row__title">{t('settings.zoom')}</div>
+              <div className="row__desc">{t('settings.zoomDesc')}</div>
+            </div>
+            <div className="zoom-ctl">
+              <button
+                className="btn btn--sm"
+                onClick={() => onChangeZoom(nextZoom(zoom, -1))}
+                disabled={zoom <= ZOOM_MIN}
+                aria-label={t('settings.zoomOut')}
+              >
+                −
+              </button>
+              <button
+                className="zoom-ctl__value"
+                onClick={() => onChangeZoom(ZOOM_DEFAULT)}
+                title={t('settings.zoomReset')}
+              >
+                {Math.round(zoom * 100)}%
+              </button>
+              <button
+                className="btn btn--sm"
+                onClick={() => onChangeZoom(nextZoom(zoom, 1))}
+                disabled={zoom >= ZOOM_MAX}
+                aria-label={t('settings.zoomIn')}
+              >
+                +
+              </button>
+            </div>
           </div>
         </section>
 

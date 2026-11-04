@@ -428,7 +428,7 @@
   border: 1px solid var(--line);
   border-radius: var(--radius-m);
   padding: var(--sp-4);
-  font-family: var(--font-serif);
+  font-family: var(--font-body);
   font-size: 16.5px;
   line-height: 1.9;
   color: var(--ink-0);
@@ -669,7 +669,7 @@
 
 /* ---------- Markdown 渲染 ---------- */
 .md-body {
-  font-family: var(--font-serif);
+  font-family: var(--font-body);
   font-size: 16.5px;
   line-height: 1.9;
   color: var(--ink-0);
@@ -677,7 +677,7 @@
 .md-body h1,
 .md-body h2,
 .md-body h3 {
-  font-family: var(--font-ui);
+  font-family: var(--font-heading);
   font-weight: 600;
   margin: 1.2em 0 0.5em;
   line-height: 1.35;
@@ -712,7 +712,7 @@
   color: var(--ink-1);
 }
 .md-body code {
-  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+  font-family: var(--font-mono);
   font-size: 0.88em;
   background: var(--code-bg);
   padding: 0.12em 0.4em;
@@ -958,6 +958,83 @@
 .row__desc {
   font-size: 12.5px;
   color: var(--ink-2);
+}
+
+/* ---------- 字体设置 ---------- */
+.row--block {
+  align-items: stretch;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+.font-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-3);
+}
+.font-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--field-bg);
+  min-width: 0;
+}
+.font-row__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.font-row__label {
+  font-size: 12.5px;
+  color: var(--ink-1);
+  flex-shrink: 0;
+}
+.font-row__select {
+  max-width: 62%;
+  padding: 5px 8px;
+  font-size: 12.5px;
+}
+.font-row__custom {
+  padding: 6px 8px;
+  font-size: 12.5px;
+}
+.font-row__preview {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- 缩放控制 ---------- */
+.zoom-ctl {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.zoom-ctl__value {
+  min-width: 56px;
+  padding: 5px 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--field-bg);
+  color: var(--ink-0);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+  transition: background var(--dur-fast) var(--ease);
+}
+.zoom-ctl__value:hover {
+  background: var(--glass-bg-hover);
+}
+@media (max-width: 720px) {
+  .font-grid {
+    grid-template-columns: 1fr;
+  }
 }
 .account-card {
   display: flex;

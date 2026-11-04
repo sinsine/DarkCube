@@ -40,9 +40,12 @@
 
   --danger: #d98a8a; /* 柔和的灰玫瑰红，仅用于错误/危险语义 */
 
-  /* 字体 */
+  /* 字体（可被设置页覆盖：界面 / 正文 / 标题 / 代码） */
   --font-ui: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
-  --font-serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "SimSun", Georgia, "Times New Roman", serif;
+  --font-body: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "SimSun", Georgia, "Times New Roman", serif;
+  --font-heading: "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+  --font-mono: "Cascadia Code", Consolas, "SF Mono", ui-monospace, monospace;
+  --font-serif: var(--font-body);
 
   /* 几何 */
   --radius-s: 8px;

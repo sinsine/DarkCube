@@ -3,14 +3,18 @@ import ReactDOM from 'react-dom/client'
 import { registerSW } from 'virtual:pwa-register'
 import App from './App'
 import { ErrorBoundary } from './ui/components/ErrorBoundary'
+import { applyFonts, loadFonts } from './core/fonts'
+import { applyZoom, loadZoom } from './core/zoom'
 import './styles/tokens.css'
 import './styles/base.css'
 import './styles/glass.css'
 import './styles/app.css'
 
-// 渲染前应用主题，避免闪烁（默认日间模式）
+// 渲染前应用主题 / 字体 / 缩放，避免首屏闪烁
 document.documentElement.dataset.theme =
   localStorage.getItem('darkcube-theme') === 'dark' ? 'dark' : 'light'
+applyFonts(loadFonts())
+applyZoom(loadZoom())
 
 // 全局异常兜底：避免未捕获错误静默失败（仅记录，不上报）
 window.addEventListener('error', (e) => {

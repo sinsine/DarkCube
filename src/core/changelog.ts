@@ -11,6 +11,37 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '2.2.0',
+    tag: 'v2.2.0',
+    date: '2026-11-05',
+    notes: {
+      'zh-CN': [
+        '设置新增「字体」：界面、正文、标题、代码可以分别选择字体（系统默认 / 无衬线 / 衬线 / 黑体 / 宋体 / 楷体 / 圆体 / 等宽），也可以直接填字体族名称自定义',
+        '编辑日记时支持 Ctrl+Z 撤销、Ctrl+Shift+Z（或 Ctrl+Y）重做',
+        '按住 Ctrl 滚动鼠标滚轮即可缩放界面（75%–175%），Ctrl+0 复位；设置页也提供缩放按钮',
+        '点击格式工具栏插入格式后，新内容不再处于选中状态，光标停在可以直接继续打字的位置'
+      ],
+      'zh-TW': [
+        '設定新增「字型」：介面、正文、標題、程式碼可以分別選擇字型（系統預設 / 無襯線 / 襯線 / 黑體 / 宋體 / 楷體 / 圓體 / 等寬），也可以直接填字型家族名稱自訂',
+        '編輯日記時支援 Ctrl+Z 復原、Ctrl+Shift+Z（或 Ctrl+Y）重做',
+        '按住 Ctrl 滾動滑鼠滾輪即可縮放介面（75%–175%），Ctrl+0 復位；設定頁也提供縮放按鈕',
+        '點擊格式工具列插入格式後，新內容不再處於選取狀態，游標停在可以直接繼續打字的位置'
+      ],
+      en: [
+        'Settings now has a Fonts section: pick separate fonts for the interface, entry text, headings and code (system default / sans / serif / Hei / Song / Kai / rounded / monospace), or type any font family name',
+        'Editing an entry supports Ctrl+Z to undo and Ctrl+Shift+Z (or Ctrl+Y) to redo',
+        'Hold Ctrl and scroll the wheel to zoom the interface (75%–175%); Ctrl+0 resets it, and there are zoom buttons in Settings too',
+        'After inserting formatting from the toolbar, the new text is no longer selected, so the caret sits where you can keep typing right away'
+      ],
+      ja: [
+        '設定に「フォント」を追加：画面・本文・見出し・コードをそれぞれ別のフォントにできます（システム既定 / サンセリフ / セリフ / ゴシック / 明朝 / 楷書 / 丸ゴシック / 等幅）。フォントファミリー名を直接入力してカスタムも可能',
+        '日記の編集中に Ctrl+Z で元に戻す、Ctrl+Shift+Z（または Ctrl+Y）でやり直しができます',
+        'Ctrl を押しながらマウスホイールを回すと画面を拡大縮小できます（75%〜175%）。Ctrl+0 で元に戻り、設定画面にも拡大縮小ボタンがあります',
+        '書式ツールバーで挿入したテキストは選択状態にならず、そのまま入力続行できる位置にカーソルが置かれます'
+      ]
+    }
+  },
+  {
     version: '2.1.0',
     tag: 'v2.1.0',
     date: '2026-11-04',

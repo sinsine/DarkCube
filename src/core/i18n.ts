@@ -325,6 +325,50 @@ const dict: Record<string, Strings> = {
     ja: '競合を処理しました（{n} 件）。アップロード中…'
   },
 
+  // ---- 字体与缩放 ----
+  'settings.fonts': { 'zh-CN': '字体', 'zh-TW': '字型', en: 'Fonts', ja: 'フォント' },
+  'settings.fontsDesc': {
+    'zh-CN': '界面、正文、标题和代码可以分别选择字体，自定义时填字体族名称即可。',
+    'zh-TW': '介面、正文、標題和程式碼可以分別選擇字型，自訂時填字型家族名稱即可。',
+    en: 'Pick a font for the interface, the entry text, headings and code separately. For custom fonts, enter the font family name.',
+    ja: '画面・本文・見出し・コードをそれぞれ別のフォントにできます。カスタムの場合はフォントファミリー名を入力してください。'
+  },
+  'settings.fontUi': { 'zh-CN': '界面字体', 'zh-TW': '介面字型', en: 'Interface font', ja: '画面のフォント' },
+  'settings.fontBody': { 'zh-CN': '正文字体', 'zh-TW': '正文字型', en: 'Entry font', ja: '本文のフォント' },
+  'settings.fontHeading': { 'zh-CN': '标题字体', 'zh-TW': '標題字型', en: 'Heading font', ja: '見出しのフォント' },
+  'settings.fontMono': { 'zh-CN': '代码字体', 'zh-TW': '程式碼字型', en: 'Code font', ja: 'コードのフォント' },
+  'settings.fontCustom': { 'zh-CN': '自定义…', 'zh-TW': '自訂…', en: 'Custom…', ja: 'カスタム…' },
+  'settings.fontCustomPlaceholder': {
+    'zh-CN': '例如 Microsoft YaHei 或 Georgia, serif',
+    'zh-TW': '例如 Microsoft YaHei 或 Georgia, serif',
+    en: 'e.g. Microsoft YaHei or Georgia, serif',
+    ja: '例：Microsoft YaHei、Georgia, serif'
+  },
+  'settings.fontPreview': {
+    'zh-CN': '墨辰 DarkCube 日记 2026 · 预览 Aa 123',
+    'zh-TW': '墨辰 DarkCube 日記 2026 · 預覽 Aa 123',
+    en: 'DarkCube diary 2026 · preview Aa 123',
+    ja: '墨辰 DarkCube 日記 2026 · プレビュー Aa 123'
+  },
+  'font.default': { 'zh-CN': '系统默认', 'zh-TW': '系統預設', en: 'System default', ja: 'システム既定' },
+  'font.sans': { 'zh-CN': '无衬线', 'zh-TW': '無襯線', en: 'Sans serif', ja: 'サンセリフ' },
+  'font.serif': { 'zh-CN': '衬线', 'zh-TW': '襯線', en: 'Serif', ja: 'セリフ' },
+  'font.hei': { 'zh-CN': '黑体', 'zh-TW': '黑體', en: 'Hei (sans)', ja: 'ゴシック体' },
+  'font.song': { 'zh-CN': '宋体', 'zh-TW': '宋體', en: 'Song (serif)', ja: '明朝体' },
+  'font.kai': { 'zh-CN': '楷体', 'zh-TW': '楷體', en: 'Kai (brush)', ja: '楷書体' },
+  'font.round': { 'zh-CN': '圆体', 'zh-TW': '圓體', en: 'Rounded', ja: '丸ゴシック' },
+  'font.mono': { 'zh-CN': '等宽', 'zh-TW': '等寬', en: 'Monospace', ja: '等幅' },
+  'settings.zoom': { 'zh-CN': '界面缩放', 'zh-TW': '介面縮放', en: 'Interface zoom', ja: '画面のズーム' },
+  'settings.zoomDesc': {
+    'zh-CN': '按住 Ctrl 滚动鼠标滚轮即可缩放（Ctrl+0 复位），也可以用右边的按钮。',
+    'zh-TW': '按住 Ctrl 滾動滑鼠滾輪即可縮放（Ctrl+0 復位），也可以用右邊的按鈕。',
+    en: 'Hold Ctrl and scroll to zoom (Ctrl+0 resets), or use the buttons.',
+    ja: 'Ctrl を押しながらスクロールで拡大縮小できます（Ctrl+0 で元に戻す）。右のボタンでも操作できます。'
+  },
+  'settings.zoomIn': { 'zh-CN': '放大', 'zh-TW': '放大', en: 'Zoom in', ja: '拡大' },
+  'settings.zoomOut': { 'zh-CN': '缩小', 'zh-TW': '縮小', en: 'Zoom out', ja: '縮小' },
+  'settings.zoomReset': { 'zh-CN': '点击复位到 100%', 'zh-TW': '點擊復位到 100%', en: 'Click to reset to 100%', ja: 'クリックで 100% に戻す' },
+
   // ---- 弹窗 ----
   'dialog.disclaimer': { 'zh-CN': '免责声明', 'zh-TW': '免責聲明', en: 'Disclaimer', ja: '免責事項' },
   'dialog.disclaimerSub': { 'zh-CN': '请仔细阅读', 'zh-TW': '請仔細閱讀', en: 'Please read carefully', ja: 'よくお読みください' },
