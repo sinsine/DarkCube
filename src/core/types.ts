@@ -18,7 +18,7 @@ export interface DiaryEntry {
   mood?: string
 }
 
-/** 冲突备份：同步时本地被远端覆盖的旧内容，另存为仓库 .conflict.md */
+/** 冲突备份：用户选择「两者都保留」时，另存为仓库 .conflict.md */
 export interface ConflictRecord {
   /** 原日记日期 YYYY-MM-DD */
   date: string
@@ -28,6 +28,31 @@ export interface ConflictRecord {
   /** 已上传到仓库 */
   synced?: boolean
 }
+
+/** 同步冲突：同一日期在本地与远端都被改动过，等待用户裁决 */
+export interface ConflictInfo {
+  date: string
+  local: {
+    title: string
+    body: string
+    weather?: string
+    mood?: string
+    updatedAt: number
+  }
+  remote: {
+    title: string
+    body: string
+    weather?: string
+    mood?: string
+    /** 远端文件 blob SHA */
+    sha: string
+    /** 远端文件实际路径 */
+    path: string
+  }
+}
+
+/** 冲突的解决方式：保留本地 / 保留远端 / 两者都保留 */
+export type ConflictResolution = 'local' | 'remote' | 'both'
 
 /** GitHub 连接配置（单例 id=1） */
 export interface GitHubSettings {
@@ -64,6 +89,7 @@ export interface SyncResult {
   ok: boolean
   pulled: number
   pushed: number
-  conflicts: number
+  /** 需要用户裁决的冲突；非空时本次同步会暂停推送，避免覆盖远端 */
+  conflicts: ConflictInfo[]
   message?: string
 }

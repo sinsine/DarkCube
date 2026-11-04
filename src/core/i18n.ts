@@ -97,10 +97,10 @@ const dict: Record<string, Strings> = {
   'timeline.count': { 'zh-CN': '{n} 篇', 'zh-TW': '{n} 篇', en: '{n} entries', ja: '{n}件' },
   'timeline.untitled': { 'zh-CN': '（无标题）', 'zh-TW': '（無標題）', en: '(Untitled)', ja: '(無題)' },
   'timeline.conflicts': {
-    'zh-CN': '⚠ {n} 篇冲突备份：同步时本地被远端覆盖的内容已保留为仓库中的 .conflict.md 文件',
-    'zh-TW': '⚠ {n} 篇衝突備份：同步時本地被遠端覆蓋的內容已保留為倉庫中的 .conflict.md 檔案',
-    en: '⚠ {n} conflict backup(s): content overwritten during sync is kept as .conflict.md in the repository',
-    ja: '⚠ 競合バックアップ {n} 件：同期時に上書きされた内容はリポジトリ内の .conflict.md として保持されています'
+    'zh-CN': '⚠ {n} 篇冲突备份：选择「两者都保留」时，云端版本已保存为仓库中的 .conflict.md 文件',
+    'zh-TW': '⚠ {n} 篇衝突備份：選擇「兩者都保留」時，雲端版本已保存為倉庫中的 .conflict.md 檔案',
+    en: '⚠ {n} conflict backup(s): when you choose "Keep both", the cloud version is saved as .conflict.md in the repository',
+    ja: '⚠ 競合バックアップ {n} 件：「両方残す」を選んだ際、クラウド版はリポジトリ内の .conflict.md として保存されています'
   },
 
   // ---- 设置 ----
@@ -236,6 +236,94 @@ const dict: Record<string, Strings> = {
     ja: '注意：トークンはこのブラウザにのみ保存されます。リポジトリがなければ自動で作成されます。'
   },
   'login.tutorialBtn': { 'zh-CN': '📖 不会操作 GitHub？查看新手登录教程', 'zh-TW': '📖 不會操作 GitHub？查看新手登入教學', en: '📖 New to GitHub? View the login tutorial', ja: '📖 GitHub 初心者？ログインチュートリアルを見る' },
+
+  // ---- 登录向导（分步引导） ----
+  'login.step1': { 'zh-CN': '生成 Token', 'zh-TW': '產生 Token', en: 'Create a token', ja: 'トークンを作成' },
+  'login.step2': { 'zh-CN': '填写信息', 'zh-TW': '填寫資訊', en: 'Enter details', ja: '情報を入力' },
+  'login.step3': { 'zh-CN': '完成', 'zh-TW': '完成', en: 'Done', ja: '完了' },
+  'login.step1Title': {
+    'zh-CN': '先在 GitHub 生成一个访问令牌',
+    'zh-TW': '先在 GitHub 產生一個存取權杖',
+    en: 'Create an access token on GitHub first',
+    ja: 'まず GitHub でアクセストークンを作成します'
+  },
+  'login.step1Desc': {
+    'zh-CN': '点下面的按钮打开 GitHub 页面，按图示勾选两项权限，然后生成 Token。',
+    'zh-TW': '點下面的按鈕打開 GitHub 頁面，依圖示勾選兩項權限，然後產生 Token。',
+    en: 'Open the GitHub page below, enable the two permissions shown, then create the token.',
+    ja: '下のボタンで GitHub のページを開き、図の 2 つの権限を有効にしてトークンを作成します。'
+  },
+  'login.openTokenPage': {
+    'zh-CN': '打开 GitHub 生成 Token',
+    'zh-TW': '打開 GitHub 產生 Token',
+    en: 'Open GitHub to create a token',
+    ja: 'GitHub を開いてトークンを作成'
+  },
+  'login.permAccess': {
+    'zh-CN': 'Repository access 选 All repositories',
+    'zh-TW': 'Repository access 選 All repositories',
+    en: 'Repository access: All repositories',
+    ja: 'Repository access は All repositories を選ぶ'
+  },
+  'login.permContents': { 'zh-CN': 'Contents：读写', 'zh-TW': 'Contents：讀寫', en: 'Contents: Read and write', ja: 'Contents：読み取りと書き込み' },
+  'login.permAdmin': { 'zh-CN': 'Administration：读写', 'zh-TW': 'Administration：讀寫', en: 'Administration: Read and write', ja: 'Administration：読み取りと書き込み' },
+  'login.permNote': {
+    'zh-CN': '其余选项保持默认即可。生成后复制那一串 Token。',
+    'zh-TW': '其餘選項保持預設即可。產生後複製那一串 Token。',
+    en: 'Leave everything else at its default. Copy the token after creating it.',
+    ja: 'その他は既定のままで構いません。作成後にトークンをコピーします。'
+  },
+  'login.next': { 'zh-CN': '下一步', 'zh-TW': '下一步', en: 'Next', ja: '次へ' },
+  'login.back': { 'zh-CN': '上一步', 'zh-TW': '上一步', en: 'Back', ja: '戻る' },
+  'login.paste': { 'zh-CN': '粘贴', 'zh-TW': '貼上', en: 'Paste', ja: '貼り付け' },
+  'login.pasteFailed': { 'zh-CN': '读取剪贴板失败，请手动粘贴', 'zh-TW': '讀取剪貼簿失敗，請手動貼上', en: 'Could not read the clipboard, please paste manually', ja: 'クリップボードを読めませんでした。手動で貼り付けてください' },
+  'login.tokenDetected': { 'zh-CN': '已识别到 Token 格式', 'zh-TW': '已辨識到 Token 格式', en: 'Token format recognized', ja: 'トークンの形式を認識しました' },
+  'login.repoHint': {
+    'zh-CN': '留空就用 darkcube-diary。仓库不存在时会自动创建一个私有仓库。',
+    'zh-TW': '留空就用 darkcube-diary。倉庫不存在時會自動建立一個私有倉庫。',
+    en: 'Leave it empty to use darkcube-diary. A private repo is created if it does not exist.',
+    ja: '空欄なら darkcube-diary を使います。リポジトリがなければプライベートで自動作成します。'
+  },
+  'login.success': { 'zh-CN': '登录成功', 'zh-TW': '登入成功', en: 'Signed in', ja: 'ログインしました' },
+  'login.successDesc': {
+    'zh-CN': '日记会同步到这个仓库：',
+    'zh-TW': '日記會同步到這個倉庫：',
+    en: 'Entries will sync to this repository:',
+    ja: '日記はこのリポジトリに同期されます：'
+  },
+  'login.done': { 'zh-CN': '完成', 'zh-TW': '完成', en: 'Done', ja: '完了' },
+
+  // ---- 冲突裁决 ----
+  'conflict.title': { 'zh-CN': '发现日记冲突', 'zh-TW': '發現日記衝突', en: 'Diary conflict found', ja: '日記の競合が見つかりました' },
+  'conflict.subtitle': {
+    'zh-CN': '同一天在本机和云端各有一份不同内容，请选择要保留的版本。',
+    'zh-TW': '同一天在本機和雲端各有一份不同內容，請選擇要保留的版本。',
+    en: 'This date has different content on this device and in the cloud. Choose what to keep.',
+    ja: '同じ日付に端末とクラウドで異なる内容があります。残す方を選んでください。'
+  },
+  'conflict.local': { 'zh-CN': '本机版本', 'zh-TW': '本機版本', en: 'On this device', ja: 'この端末' },
+  'conflict.remote': { 'zh-CN': '云端版本', 'zh-TW': '雲端版本', en: 'In the cloud', ja: 'クラウド' },
+  'conflict.updatedAt': { 'zh-CN': '修改于 {t}', 'zh-TW': '修改於 {t}', en: 'Edited {t}', ja: '{t} に編集' },
+  'conflict.empty': { 'zh-CN': '（空白）', 'zh-TW': '（空白）', en: '(empty)', ja: '（空）' },
+  'conflict.keepLocal': { 'zh-CN': '保留本机', 'zh-TW': '保留本機', en: 'Keep this device', ja: 'この端末を残す' },
+  'conflict.keepRemote': { 'zh-CN': '保留云端', 'zh-TW': '保留雲端', en: 'Keep cloud', ja: 'クラウドを残す' },
+  'conflict.keepBoth': { 'zh-CN': '两者都保留', 'zh-TW': '兩者都保留', en: 'Keep both', ja: '両方残す' },
+  'conflict.keepLocalHint': { 'zh-CN': '用本机内容覆盖云端', 'zh-TW': '用本機內容覆蓋雲端', en: 'Overwrite the cloud copy', ja: 'クラウドを上書きします' },
+  'conflict.keepRemoteHint': { 'zh-CN': '丢弃本机的这次修改', 'zh-TW': '捨棄本機的這次修改', en: 'Discard local changes', ja: '端末側の変更を破棄します' },
+  'conflict.keepBothHint': { 'zh-CN': '本机为主，云端另存为冲突备份', 'zh-TW': '本機為主，雲端另存為衝突備份', en: 'Keep local as primary, back up the cloud copy', ja: '端末を本文に、クラウド版はバックアップとして保存' },
+  'conflict.count': { 'zh-CN': '第 {i} / {n} 篇', 'zh-TW': '第 {i} / {n} 篇', en: '{i} of {n}', ja: '{i} / {n} 件目' },
+  'syncConflictPaused': {
+    'zh-CN': '同步已暂停：发现 {n} 处冲突，请选择保留哪一边',
+    'zh-TW': '同步已暫停：發現 {n} 處衝突，請選擇保留哪一邊',
+    en: 'Sync paused: {n} conflict(s) found, choose which side to keep',
+    ja: '同期を一時停止しました：{n} 件の競合があります。残す側を選んでください'
+  },
+  'conflictResolved': {
+    'zh-CN': '冲突已处理（{n} 处），正在上传…',
+    'zh-TW': '衝突已處理（{n} 處），正在上傳…',
+    en: 'Conflicts resolved ({n}), uploading…',
+    ja: '競合を処理しました（{n} 件）。アップロード中…'
+  },
 
   // ---- 弹窗 ----
   'dialog.disclaimer': { 'zh-CN': '免责声明', 'zh-TW': '免責聲明', en: 'Disclaimer', ja: '免責事項' },

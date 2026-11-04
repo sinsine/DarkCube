@@ -1,7 +1,7 @@
-/** 同步引擎：拉取 / 推送分离，可单独执行；冲突时远端为权威并另存 .conflict.md */
+/** 同步引擎：拉取 / 推送分离，可单独执行；同一日期两端都改过时暂停并交给用户裁决 */
 
 import { db } from '../db'
-import type { GitHubSettings, SyncResult, SyncState } from '../types'
+import type { ConflictInfo, ConflictResolution, GitHubSettings, SyncResult, SyncState } from '../types'
 import { deriveTitle } from '../markdown'
 import { friendlyGitHubError, GitHubError, getRepo } from '../github/api'
 import { parseContent, serializeContent } from './frontmatter'
@@ -155,7 +155,7 @@ export async function pullOnly(
   const { branch, remoteRefSha } = await resolveBranch(settings)
 
   let pulled = 0
-  let conflicts = 0
+  const conflictList: ConflictInfo[] = []
   let remoteTreeSha = prev?.remoteTreeSha ?? ''
 
   // ---- 拉取（远端 ref 有变化时） ----
@@ -194,41 +194,56 @@ export async function pullOnly(
         const raw = await step('step.download', () => getRawFile(token, owner, repo, remote.path, branch))
         const parsed = parseContent(deobfuscate(raw))
         if (local.dirty) {
-          // 两端都改过 → 远端为权威，本地旧内容进冲突备份（稍后随上传推送）
-          await db.conflicts.put({
+          // 两端都改过 → 收集冲突交给界面裁决，先不覆盖本地（否则用户就没得选了）
+          conflictList.push({
             date,
-            title: local.title,
-            body: serializeContent(local.body, { weather: local.weather, mood: local.mood }),
-            updatedAt: local.updatedAt,
-            synced: false
+            local: {
+              title: local.title,
+              body: local.body,
+              weather: local.weather,
+              mood: local.mood,
+              updatedAt: local.updatedAt
+            },
+            remote: {
+              title: deriveTitle(parsed.body),
+              body: parsed.body,
+              weather: parsed.weather,
+              mood: parsed.mood,
+              sha: remote.sha,
+              path: remote.path
+            }
           })
-          conflicts++
+        } else {
+          await db.entries.put({
+            ...local,
+            title: deriveTitle(parsed.body),
+            body: parsed.body,
+            weather: parsed.weather,
+            mood: parsed.mood,
+            blobSha: remote.sha,
+            dirty: false,
+            updatedAt: Date.now()
+          })
+          pulled++
         }
-        await db.entries.put({
-          ...local,
-          title: deriveTitle(parsed.body),
-          body: parsed.body,
-          weather: parsed.weather,
-          mood: parsed.mood,
-          blobSha: remote.sha,
-          dirty: false,
-          updatedAt: Date.now()
-        })
-        pulled++
       }
     }
   }
 
-  // 记录同步状态（保留待删除墓碑，删除尚未推送）
-  await db.syncState.put({
-    id: 1,
-    lastSyncAt: Date.now(),
-    remoteRefSha: remoteRefSha ?? '',
-    remoteTreeSha,
-    deleted: prev?.deleted ?? []
-  })
+  // 记录同步状态（保留待删除墓碑，删除尚未推送）。
+  // 存在未裁决冲突时**不推进** remoteRefSha：否则下次同步会认为远端已读、
+  // 不再重新检测冲突，从而把本地内容静默覆盖到远端。
+  if (conflictList.length === 0) {
+    await db.syncState.put({
+      id: 1,
+      lastSyncAt: Date.now(),
+      remoteRefSha: remoteRefSha ?? '',
+      remoteTreeSha,
+      deleted: prev?.deleted ?? []
+    })
+  }
 
-  return { ok: true, pulled, pushed: 0, conflicts }
+  return { ok: true, pulled, pushed: 0, conflicts: conflictList }
 }
 
 /** 仅上传：将本地改动 / 冲突备份 / 墓碑推送到云端 */
@@ -340,16 +355,62 @@ export async function pushOnly(
     deleted: []
   })
 
-  return { ok: true, pulled: 0, pushed, conflicts: 0 }
+  return { ok: true, pulled: 0, pushed, conflicts: [] }
 }
 
-/** 完整同步：先下载再上传（自动同步使用） */
+/** 完整同步：先下载再上传（自动同步使用）。发现冲突时暂停推送，等用户裁决。 */
 export async function syncNow(
   settings: GitHubSettings,
   prev: SyncState | undefined
 ): Promise<SyncResult> {
   const pulled = await pullOnly(settings, prev)
+  if (pulled.conflicts.length > 0) {
+    // 有冲突待裁决：不推送，否则会把本地内容直接覆盖到远端
+    return { ok: true, pulled: pulled.pulled, pushed: 0, conflicts: pulled.conflicts }
+  }
   const after = await db.syncState.get(1)
   const pushed = await pushOnly(settings, after)
-  return { ok: true, pulled: pulled.pulled, pushed: pushed.pushed, conflicts: pulled.conflicts }
+  return { ok: true, pulled: pulled.pulled, pushed: pushed.pushed, conflicts: [] }
+}
+
+/**
+ * 应用用户对冲突的裁决结果。
+ * - local：保留本地，标记为待推送（随后覆盖远端）
+ * - remote：用远端内容覆盖本地
+ * - both：本地作为正文推送，远端版本另存为仓库中的 .conflict 备份
+ */
+export async function applyConflictResolutions(
+  conflicts: ConflictInfo[],
+  resolutions: ConflictResolution[]
+): Promise<void> {
+  for (let i = 0; i < conflicts.length; i++) {
+    const c = conflicts[i]
+    const choice = resolutions[i] ?? 'remote'
+
+    if (choice === 'remote') {
+      await db.entries.put({
+        date: c.date,
+        title: c.remote.title,
+        body: c.remote.body,
+        weather: c.remote.weather,
+        mood: c.remote.mood,
+        updatedAt: Date.now(),
+        blobSha: c.remote.sha,
+        dirty: false
+      })
+      continue
+    }
+
+    // local / both：保留本地内容，记录已见过远端版本，避免下次同步再次判为冲突
+    await db.entries.update(c.date, { blobSha: c.remote.sha, dirty: true })
+    if (choice === 'both') {
+      await db.conflicts.put({
+        date: c.date,
+        title: c.remote.title,
+        body: serializeContent(c.remote.body, { weather: c.remote.weather, mood: c.remote.mood }),
+        updatedAt: Date.now(),
+        synced: false
+      })
+    }
+  }
 }

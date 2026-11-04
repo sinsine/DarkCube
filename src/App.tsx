@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { db, loadSettings, saveSettings } from './core/db'
-import type { DiaryEntry, GitHubSettings, SyncState, ViewId } from './core/types'
+import type { ConflictInfo, ConflictResolution, DiaryEntry, GitHubSettings, SyncState, ViewId } from './core/types'
 import { todayStr } from './core/date'
-import { pullOnly, pushOnly, syncNow, SyncStepError } from './core/sync/engine'
+import { applyConflictResolutions, pullOnly, pushOnly, syncNow, SyncStepError } from './core/sync/engine'
 import { friendlyGitHubError } from './core/github/api'
 import { checkLatestRelease, isNewer, RELEASES_URL, type ReleaseInfo } from './core/update'
 import { isCnyPeriod } from './core/lunar'
@@ -15,6 +15,7 @@ import { LoginDialog } from './ui/components/LoginDialog'
 import { DisclaimerDialog } from './ui/components/DisclaimerDialog'
 import { UpdateDialog } from './ui/components/UpdateDialog'
 import { LegacyDataNotice } from './ui/components/LegacyDataNotice'
+import { ConflictDialog } from './ui/components/ConflictDialog'
 import { CalendarView } from './ui/views/CalendarView'
 import { EditorView } from './ui/views/EditorView'
 import { TimelineView } from './ui/views/TimelineView'
@@ -134,6 +135,11 @@ export default function App() {
     void db.conflicts.count().then(setConflictCount)
   }, [])
 
+  // ---- 冲突裁决 ----
+  const [pendingConflicts, setPendingConflicts] = useState<ConflictInfo[]>([])
+  // 待裁决冲突数量：>0 时禁止推送（否则会用本地内容静默覆盖远端）
+  const conflictGuard = useRef(0)
+
   const doSync = useCallback(async () => {
     if (!settings?.token || !settings.userLogin) return
     setSyncing(true)
@@ -142,11 +148,15 @@ export default function App() {
       // 从数据库读取最新状态（墓碑可能刚被删除操作写入，React 状态未同步）
       const latest = await db.syncState.get(1)
       const result = await syncNow(settings, latest)
-      setLastSyncMsg(
-        result.conflicts > 0
-          ? t('settings.syncDoneConflict', { a: result.pulled, b: result.pushed, c: result.conflicts })
-          : t('settings.syncDone', { a: result.pulled, b: result.pushed })
-      )
+      if (result.conflicts.length > 0) {
+        // 有冲突：同步暂停，等用户在弹窗里决定保留哪一边
+        conflictGuard.current = result.conflicts.length
+        setPendingConflicts(result.conflicts)
+        setLastSyncMsg(t('syncConflictPaused', { n: result.conflicts.length }))
+      } else {
+        conflictGuard.current = 0
+        setLastSyncMsg(t('settings.syncDone', { a: result.pulled, b: result.pushed }))
+      }
     } catch (e) {
       setLastSyncMsg(
         e instanceof SyncStepError
@@ -163,6 +173,11 @@ export default function App() {
   /** 仅上传：本地 → 云端 */
   const doPush = useCallback(async () => {
     if (!settings?.token || !settings.userLogin) return
+    // 未裁决的冲突必须先解决，否则会把本地内容覆盖到远端
+    if (conflictGuard.current > 0) {
+      setLastSyncMsg(t('syncConflictPaused', { n: conflictGuard.current }))
+      return
+    }
     setSyncing(true)
     setLastSyncMsg(t('settings.pushDoing'))
     try {
@@ -190,8 +205,14 @@ export default function App() {
     try {
       const latest = await db.syncState.get(1)
       const r = await pullOnly(settings, latest)
-      const conflictSuffix = r.conflicts ? t('settings.pullDoneConflict', { n: r.conflicts }) : ''
-      setLastSyncMsg(t('settings.pullDone', { n: r.pulled }) + conflictSuffix)
+      if (r.conflicts.length > 0) {
+        conflictGuard.current = r.conflicts.length
+        setPendingConflicts(r.conflicts)
+        setLastSyncMsg(t('syncConflictPaused', { n: r.conflicts.length }))
+      } else {
+        conflictGuard.current = 0
+        setLastSyncMsg(t('settings.pullDone', { n: r.pulled }))
+      }
     } catch (e) {
       setLastSyncMsg(
         e instanceof SyncStepError
@@ -204,6 +225,21 @@ export default function App() {
       refreshEntries()
     }
   }, [settings, refreshSyncState, refreshEntries])
+
+  /** 用户完成冲突裁决：应用结果并立即推送 */
+  const handleResolveConflicts = useCallback(
+    async (resolutions: ConflictResolution[]) => {
+      const list = pendingConflicts
+      setPendingConflicts([])
+      conflictGuard.current = 0
+      if (list.length === 0) return
+      await applyConflictResolutions(list, resolutions)
+      refreshEntries()
+      setLastSyncMsg(t('conflictResolved', { n: list.length }))
+      await doPush()
+    },
+    [pendingConflicts, refreshEntries, doPush]
+  )
 
   /** 删除日记：本地删除 + 记墓碑 + 立即推送删除到云端 */
   const handleDeleteEntry = useCallback(
@@ -464,6 +500,12 @@ export default function App() {
         open={legacyPath !== ''}
         path={legacyPath}
         onClose={() => setLegacyPath('')}
+      />
+      <ConflictDialog
+        open={pendingConflicts.length > 0}
+        conflicts={pendingConflicts}
+        onResolve={(r) => void handleResolveConflicts(r)}
+        onClose={() => setPendingConflicts([])}
       />
     </div>
   )

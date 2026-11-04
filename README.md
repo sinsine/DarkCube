@@ -20,6 +20,7 @@
 - **Offline-first**: Entries are stored locally first (IndexedDB), so you can keep writing offline.
 - **Calendar**: Move across years, swipe left and right, and check “On This Day” at the bottom.
 - **Timeline**: Grouped by year. The title is the first sentence of that day's entry, and swiping left deletes it.
+- **Conflict resolution**: When the same date was edited on both sides, a side-by-side window lets you keep the local copy, the cloud copy, or both.
 - **Update Check**: Checks for a new version on startup.
 
 ---

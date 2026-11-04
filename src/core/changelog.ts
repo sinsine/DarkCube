@@ -11,6 +11,37 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '2.1.0',
+    tag: 'v2.1.0',
+    date: '2026-11-04',
+    notes: {
+      'zh-CN': [
+        'GitHub 登录改为三步图形向导：生成 Token（附权限图示）→ 填写信息（可一键粘贴、自动识别 Token 格式）→ 完成后显示账号与仓库',
+        '同步冲突改为图形化裁决窗口：并排对比本机与云端同一篇日记，可逐篇选择「保留本机」「保留云端」「两者都保留」',
+        '冲突未裁决前同步会暂停，不再自动用任何一边覆盖另一边',
+        '选择「两者都保留」时，云端版本会自动备份为仓库中的 .conflict.md 文件'
+      ],
+      'zh-TW': [
+        'GitHub 登入改為三步圖形精靈：產生 Token（附權限圖示）→ 填寫資訊（可一鍵貼上、自動辨識 Token 格式）→ 完成後顯示帳號與倉庫',
+        '同步衝突改為圖形化裁決視窗：並排對照本機與雲端同一篇日記，可逐篇選擇「保留本機」「保留雲端」「兩者都保留」',
+        '衝突未裁決前同步會暫停，不再自動用任何一邊覆蓋另一邊',
+        '選擇「兩者都保留」時，雲端版本會自動備份為倉庫中的 .conflict.md 檔案'
+      ],
+      en: [
+        'GitHub login is now a three-step visual wizard: create a token (with permission cards), fill in the details (one-tap paste, token format detected automatically), then see your account and repository',
+        'Sync conflicts now open a visual chooser: the local and cloud copies of the same entry are shown side by side, and you pick "Keep this device", "Keep cloud" or "Keep both" for each one',
+        'Sync pauses while a conflict is unresolved, so neither side is overwritten automatically',
+        'With "Keep both", the cloud copy is backed up as a .conflict.md file in the repository'
+      ],
+      ja: [
+        'GitHub ログインを 3 ステップのグラフィカルなウィザードに変更：トークン作成（権限の図解つき）→ 情報入力（ワンタップ貼り付け、トークン形式の自動判別）→ 完了後にアカウントとリポジトリを表示',
+        '同期の競合を視覚的な選択画面に変更：同じ日記の端末版とクラウド版を並べて表示し、1 件ずつ「この端末を残す」「クラウドを残す」「両方残す」を選べます',
+        '競合が未解決の間は同期を一時停止し、どちらかを自動で上書きしないようにしました',
+        '「両方残す」を選ぶと、クラウド版はリポジトリ内の .conflict.md として自動バックアップされます'
+      ]
+    }
+  },
+  {
     version: '2.0.0',
     tag: 'v2.0.0',
     date: '2026-10-09',
