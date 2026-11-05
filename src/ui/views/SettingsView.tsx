@@ -21,6 +21,9 @@ interface SettingsViewProps {
   onPush: () => void
   onPull: () => void
   onToggleAutoSync: () => void
+  /** 写完日记后自动上传到云端 */
+  autoUpload: boolean
+  onToggleAutoUpload: () => void
   canInstall: boolean
   onInstall: () => void
   theme: 'dark' | 'light'
@@ -86,6 +89,8 @@ export function SettingsView({
   onPush,
   onPull,
   onToggleAutoSync,
+  autoUpload,
+  onToggleAutoUpload,
   canInstall,
   onInstall,
   theme,
@@ -288,6 +293,21 @@ export function SettingsView({
               onClick={onToggleAutoSync}
               disabled={!loggedIn}
               aria-label={t('settings.autoSync')}
+            />
+          </div>
+
+          <div className="row">
+            <div className="row__main">
+              <div className="row__title">{t('settings.autoUpload')}</div>
+              <div className="row__desc">{t('settings.autoUploadDesc')}</div>
+            </div>
+            <button
+              className="switch"
+              role="switch"
+              aria-checked={autoUpload}
+              onClick={onToggleAutoUpload}
+              disabled={!loggedIn}
+              aria-label={t('settings.autoUpload')}
             />
           </div>
 

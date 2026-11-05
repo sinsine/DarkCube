@@ -11,6 +11,41 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '2.3.0',
+    tag: 'v2.3.0',
+    date: '2026-11-05',
+    notes: {
+      'zh-CN': [
+        '写完日记保存后约 2 秒自动上传到云端，不用再手动点「上传」；编辑器工具栏会显示「上传中…」「已上传云端」',
+        '连续输入期间不会反复上传，停顿后才合并成一次提交',
+        '上传失败不影响本地保存，内容仍在本地，稍后编辑或手动上传会再次尝试',
+        '设置 → 同步新增「写完自动上传」开关（默认开启，可关闭）',
+        '存在未裁决的同步冲突时会自动跳过上传，避免覆盖云端内容'
+      ],
+      'zh-TW': [
+        '寫完日記儲存後約 2 秒自動上傳到雲端，不必再手動點「上傳」；編輯器工具列會顯示「上傳中…」「已上傳雲端」',
+        '連續輸入期間不會反覆上傳，停頓後才合併成一次提交',
+        '上傳失敗不影響本機儲存，內容仍在本機，稍後編輯或手動上傳會再次嘗試',
+        '設定 → 同步新增「寫完自動上傳」開關（預設開啟，可關閉）',
+        '存在未裁決的同步衝突時會自動跳過上傳，避免覆蓋雲端內容'
+      ],
+      en: [
+        'Entries upload to the cloud about 2 seconds after they are saved, so the upload button is rarely needed. The editor toolbar shows "Uploading…" and "Uploaded"',
+        'Uploads are merged while you keep typing and only fire once you pause',
+        'A failed upload never blocks the local save; the entry stays on the device and the next edit or manual push tries again',
+        'Settings → Sync has a new "Upload after saving" switch (on by default)',
+        'Auto-upload is skipped while an unresolved sync conflict exists, so the cloud copy is never overwritten by accident'
+      ],
+      ja: [
+        '日記を保存して約 2 秒後に自動でクラウドへアップロードします。手動で「アップロード」を押す必要はほとんどありません。ツールバーに「アップロード中…」「アップロード済み」が表示されます',
+        '入力が続いている間はアップロードをまとめ、手が止まったところで 1 回だけ送信します',
+        'アップロードに失敗してもローカル保存は完了しており、次に編集したときや手動アップロードで再試行します',
+        '設定 → 同期 に「保存後に自動アップロード」スイッチを追加（既定はオン）',
+        '未解決の競合があるときは自動アップロードをスキップし、クラウド側を誤って上書きしません'
+      ]
+    }
+  },
+  {
     version: '2.2.0',
     tag: 'v2.2.0',
     date: '2026-11-05',

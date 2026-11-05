@@ -646,6 +646,10 @@
 }
 .editor__status--error {
   color: var(--danger);
+}
+/* 已上传云端：比本地「已保存」更淡，避免抢注意力 */
+.editor__status--cloud {
+  color: var(--ink-3);
 }@keyframes pulse {
   50% { opacity: 0.4; }
 }

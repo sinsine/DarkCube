@@ -71,6 +71,8 @@ export interface GitHubSettings {
   defaultBranch?: string
   /** 自动同步开关 */
   autoSync: boolean
+  /** 写完日记后自动上传到云端（默认开启；undefined 视为开启） */
+  autoUpload?: boolean
   /** 云端混淆存储：v1.4.1 起强制开启（不可关闭），该字段仅用于标记已完成迁移 */
   obfuscate?: boolean
 }

@@ -369,6 +369,35 @@ const dict: Record<string, Strings> = {
   'settings.zoomOut': { 'zh-CN': '缩小', 'zh-TW': '縮小', en: 'Zoom out', ja: '縮小' },
   'settings.zoomReset': { 'zh-CN': '点击复位到 100%', 'zh-TW': '點擊復位到 100%', en: 'Click to reset to 100%', ja: 'クリックで 100% に戻す' },
 
+  // ---- 写完自动上传 ----
+  'settings.autoUpload': { 'zh-CN': '写完自动上传', 'zh-TW': '寫完自動上傳', en: 'Upload after saving', ja: '保存後に自動アップロード' },
+  'settings.autoUploadDesc': {
+    'zh-CN': '日记保存后约 2 秒自动上传到云端，不用再手动点上传；关闭后只在手动上传或自动同步时上传',
+    'zh-TW': '日記儲存後約 2 秒自動上傳到雲端，不必再手動點上傳；關閉後只在手動上傳或自動同步時上傳',
+    en: 'Entries upload to the cloud about 2 seconds after they are saved, so you rarely need the upload button. When off, uploads happen only on manual push or auto sync.',
+    ja: '日記の保存から約 2 秒後に自動でクラウドへアップロードします。オフにすると手動アップロードか自動同期のときだけ送信します。'
+  },
+  'settings.autoUploadDone': {
+    'zh-CN': '已自动上传 {n} 项',
+    'zh-TW': '已自動上傳 {n} 項',
+    en: 'Auto-uploaded {n} item(s)',
+    ja: '{n} 件を自動アップロードしました'
+  },
+  'settings.autoUploadFail': {
+    'zh-CN': '自动上传失败：{msg}（内容已保存在本地，可稍后手动上传）',
+    'zh-TW': '自動上傳失敗：{msg}（內容已儲存在本機，可稍後手動上傳）',
+    en: 'Auto-upload failed: {msg} (your changes are saved locally; push manually later)',
+    ja: '自動アップロードに失敗しました：{msg}（変更は端末内に保存済みです。後で手動アップロードしてください）'
+  },
+  'editor.uploading': { 'zh-CN': '上传中…', 'zh-TW': '上傳中…', en: 'Uploading…', ja: 'アップロード中…' },
+  'editor.uploaded': { 'zh-CN': '已上传云端', 'zh-TW': '已上傳雲端', en: 'Uploaded', ja: 'アップロード済み' },
+  'editor.uploadFailed': {
+    'zh-CN': '上传失败，已存本地',
+    'zh-TW': '上傳失敗，已存本機',
+    en: 'Upload failed, saved locally',
+    ja: 'アップロード失敗（端末には保存済み）'
+  },
+
   // ---- 弹窗 ----
   'dialog.disclaimer': { 'zh-CN': '免责声明', 'zh-TW': '免責聲明', en: 'Disclaimer', ja: '免責事項' },
   'dialog.disclaimerSub': { 'zh-CN': '请仔细阅读', 'zh-TW': '請仔細閱讀', en: 'Please read carefully', ja: 'よくお読みください' },

@@ -16,6 +16,7 @@
 - **4 Languages**: Simplified Chinese, Traditional Chinese, English and Japanese. The system language is detected on first launch.
 - **Import Custom Languages**: Translation packs (JSON) made by others can be loaded in.
 - **GitHub Cloud Backup**: Entries sync to your private repository, encoded before upload so the repository holds no plain text.
+- **Upload after saving**: About two seconds after you stop typing, the entry is pushed to the cloud on its own.
 - **Cross-device**: Your PC and Android device share one set of data.
 - **Offline-first**: Entries are stored locally first (IndexedDB), so you can keep writing offline.
 - **Calendar**: Move across years, swipe left and right, and check “On This Day” at the bottom.

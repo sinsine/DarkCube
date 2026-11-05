@@ -18,6 +18,8 @@ interface EditorViewProps {
   onChangeDate: (date: string) => void
   /** 保存完成后通知上层刷新条目列表 */
   onEntrySaved: () => void
+  /** 写完自动上传的状态（未登录或已关闭时为空） */
+  cloudStatus?: 'idle' | 'busy' | 'ok' | 'fail'
   /** 删除当前日期日记（本地 + 云端） */
   onDelete: (date: string) => void
 }
@@ -41,6 +43,7 @@ export function EditorView({
   initialMode,
   onChangeDate,
   onEntrySaved,
+  cloudStatus = 'idle',
   onDelete
 }: EditorViewProps) {
   const [text, setText] = useState(entry?.body ?? '')
@@ -391,6 +394,15 @@ export function EditorView({
             </>
           )}
           {words > 0 && <span className="editor__meta">{t('editor.words', { n: words })}</span>}
+          {cloudStatus === 'busy' && (
+            <span className="editor__status editor__status--busy">{t('editor.uploading')}</span>
+          )}
+          {cloudStatus === 'ok' && (
+            <span className="editor__status editor__status--cloud">{t('editor.uploaded')}</span>
+          )}
+          {cloudStatus === 'fail' && (
+            <span className="editor__status editor__status--error">{t('editor.uploadFailed')}</span>
+          )}
           {statusLabel && (
             <span
               className={`editor__status${status === 'saving' ? ' editor__status--busy' : ''}${

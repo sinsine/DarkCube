@@ -23,6 +23,9 @@ import { EditorView } from './ui/views/EditorView'
 import { TimelineView } from './ui/views/TimelineView'
 import { SettingsView } from './ui/views/SettingsView'
 
+/** 保存落盘后延迟多久再上传（合并连续保存，避免频繁提交） */
+const AUTO_UPLOAD_DELAY = 2000
+
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>
@@ -144,6 +147,14 @@ export default function App() {
   const [pendingConflicts, setPendingConflicts] = useState<ConflictInfo[]>([])
   // 待裁决冲突数量：>0 时禁止推送（否则会用本地内容静默覆盖远端）
   const conflictGuard = useRef(0)
+  // 自动上传：防抖定时器、串行标记、编辑器内的状态反馈
+  const autoUploadTimer = useRef<number | undefined>(undefined)
+  const autoUploadBusy = useRef(false)
+  const autoUploadQueued = useRef(false)
+  const cloudStatusTimer = useRef<number | undefined>(undefined)
+  const [cloudStatus, setCloudStatus] = useState<'idle' | 'busy' | 'ok' | 'fail'>('idle')
+  // 供自动上传判断是否有手动同步在进行（state 在回调里会是旧值）
+  const syncingRef = useRef(false)
 
   const doSync = useCallback(async () => {
     if (!settings?.token || !settings.userLogin) return
@@ -202,6 +213,73 @@ export default function App() {
     }
   }, [settings, refreshSyncState, refreshEntries])
 
+  /**
+   * 写完即上传：本地保存落盘后自动把改动推到云端。
+   * 2 秒防抖 + 串行执行，失败不打断写作（只在设置页与编辑器给出轻提示）。
+   */
+  const runAutoUpload = useCallback(async () => {
+    autoUploadTimer.current = undefined
+    if (!settings?.token || !settings.userLogin) return
+    if (conflictGuard.current > 0) return
+    // 正在手动同步时不并发推送（两者都会写同步状态）
+    if (syncingRef.current) {
+      autoUploadTimer.current = window.setTimeout(() => void runAutoUpload(), AUTO_UPLOAD_DELAY)
+      return
+    }
+    if (autoUploadBusy.current) {
+      autoUploadQueued.current = true
+      return
+    }
+    autoUploadBusy.current = true
+    setCloudStatus('busy')
+    let ok = false
+    try {
+      const latest = await db.syncState.get(1)
+      const r = await pushOnly(settings, latest)
+      ok = true
+      if (r.pushed > 0) setLastSyncMsg(t('settings.autoUploadDone', { n: r.pushed }))
+      refreshSyncState()
+      refreshEntries()
+    } catch (e) {
+      setLastSyncMsg(
+        e instanceof SyncStepError
+          ? t('settings.autoUploadFail', { msg: `${t(e.step)}: ${e.message}` })
+          : t('settings.autoUploadFail', { msg: friendlyGitHubError(e) })
+      )
+      console.warn('[DarkCube] auto upload failed:', e)
+    } finally {
+      autoUploadBusy.current = false
+      setCloudStatus(ok ? 'ok' : 'fail')
+      if (cloudStatusTimer.current !== undefined) clearTimeout(cloudStatusTimer.current)
+      cloudStatusTimer.current = window.setTimeout(
+        () => {
+          // 若期间又开始了新一轮上传，不要把它误清成空闲
+          if (!autoUploadBusy.current) setCloudStatus('idle')
+        },
+        ok ? 3000 : 8000
+      )
+      if (autoUploadQueued.current) {
+        autoUploadQueued.current = false
+        autoUploadTimer.current = window.setTimeout(() => void runAutoUpload(), AUTO_UPLOAD_DELAY)
+      }
+    }
+  }, [settings, refreshSyncState, refreshEntries])
+
+  /** 保存完成后安排一次自动上传（未登录 / 已关闭 / 有未裁决冲突时跳过） */
+  const scheduleAutoUpload = useCallback(() => {
+    if (!settings?.token || !settings.userLogin) return
+    if (settings.autoUpload === false) return
+    if (conflictGuard.current > 0) return
+    if (autoUploadTimer.current !== undefined) clearTimeout(autoUploadTimer.current)
+    autoUploadTimer.current = window.setTimeout(() => void runAutoUpload(), AUTO_UPLOAD_DELAY)
+  }, [settings, runAutoUpload])
+
+  /** 日记已落盘：刷新列表并触发自动上传 */
+  const handleEntrySaved = useCallback(() => {
+    refreshEntries()
+    scheduleAutoUpload()
+  }, [refreshEntries, scheduleAutoUpload])
+
   /** 仅下载：云端 → 本地 */
   const doPull = useCallback(async () => {
     if (!settings?.token || !settings.userLogin) return
@@ -231,8 +309,7 @@ export default function App() {
     }
   }, [settings, refreshSyncState, refreshEntries])
 
-  /** 用户完成冲突裁决：应用结果并立即推送 */
-  const handleResolveConflicts = useCallback(
+  /** 用户完成冲突裁决：应用结果并立即推送 */  const handleResolveConflicts = useCallback(
     async (resolutions: ConflictResolution[]) => {
       const list = pendingConflicts
       setPendingConflicts([])
@@ -268,6 +345,11 @@ export default function App() {
     document.documentElement.dataset.theme = theme
     localStorage.setItem('darkcube-theme', theme)
   }, [theme])
+
+  // 同步进行中标记的 ref 镜像（供防抖回调读取最新值）
+  useEffect(() => {
+    syncingRef.current = syncing
+  }, [syncing])
 
   const toggleTheme = useCallback(() => {
     setTheme((t) => (t === 'dark' ? 'light' : 'dark'))
@@ -424,6 +506,14 @@ export default function App() {
     setSettings(next)
   }, [settings])
 
+  /** 「写完自动上传」开关（undefined 视为开启，首次切换即为关闭） */
+  const handleToggleAutoUpload = useCallback(async () => {
+    if (!settings) return
+    const next: GitHubSettings = { ...settings, autoUpload: settings.autoUpload === false }
+    await saveSettings(next)
+    setSettings(next)
+  }, [settings])
+
   /** 云端混淆存储：v1.4.1 起强制开启（无开关）。老用户升级后自动迁移：
    *  置 obfuscate=true 并标脏全部日记，下一次推送统一重编码为 .enc 并清理旧明文 .md */
   const obfMigrated = useRef(false)
@@ -481,7 +571,8 @@ export default function App() {
               entry={entry}
               initialMode={editorInitialMode}
               onChangeDate={setSelectedDate}
-              onEntrySaved={refreshEntries}
+              onEntrySaved={handleEntrySaved}
+              cloudStatus={loggedIn && settings?.autoUpload !== false ? cloudStatus : 'idle'}
               onDelete={(d) => void handleDeleteEntry(d)}
             />
           )}
@@ -505,6 +596,8 @@ export default function App() {
               onPush={() => void doPush()}
               onPull={() => void doPull()}
               onToggleAutoSync={() => void handleToggleAutoSync()}
+              autoUpload={settings?.autoUpload !== false}
+              onToggleAutoUpload={() => void handleToggleAutoUpload()}
               canInstall={installEvt !== null}
               onInstall={() => void handleInstall()}
               theme={theme}
