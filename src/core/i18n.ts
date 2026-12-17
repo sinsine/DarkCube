@@ -17,6 +17,7 @@ type Strings = Record<Lang, string>
 
 const dict: Record<string, Strings> = {
   // ---- 导航 / 顶栏 ----
+  'nav.main': { 'zh-CN': '主导航', 'zh-TW': '主導覽', en: 'Main navigation', ja: 'メインナビゲーション' },
   'nav.calendar': { 'zh-CN': '日历', 'zh-TW': '日曆', en: 'Calendar', ja: 'カレンダー' },
   'nav.timeline': { 'zh-CN': '时间线', 'zh-TW': '時間線', en: 'Timeline', ja: 'タイムライン' },
   'nav.settings': { 'zh-CN': '设置', 'zh-TW': '設定', en: 'Settings', ja: '設定' },

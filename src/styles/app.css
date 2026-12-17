@@ -8,6 +8,8 @@
   inset: 0;
   z-index: var(--z-bg);
   overflow: hidden;
+  contain: layout paint;
+  pointer-events: none;
   background:
     radial-gradient(1100px 700px at 82% -10%, var(--bg-glow-1) 0%, transparent 60%),
     radial-gradient(900px 600px at -10% 110%, var(--bg-glow-2) 0%, transparent 55%),
@@ -16,7 +18,7 @@
 .blob {
   position: absolute;
   border-radius: 50%;
-  filter: blur(90px);
+  filter: blur(72px);
   opacity: 0.5;
   will-change: transform;
 }
@@ -43,15 +45,6 @@
   top: 42%;
   left: 58%;
   animation: drift-3 22s ease-in-out infinite alternate;
-}
-@keyframes drift-1 {
-  to { transform: translate(100px, 70px) scale(1.18); }
-}
-@keyframes drift-2 {
-  to { transform: translate(-120px, -60px) scale(1.12); }
-}
-@keyframes drift-3 {
-  to { transform: translate(-70px, 100px) scale(1.22); }
 }
 
 /* ---------- 应用外壳 ---------- */
@@ -121,6 +114,8 @@
   flex: 1;
   min-height: 0;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
   padding-bottom: var(--sp-4);
 }
 
@@ -128,15 +123,15 @@
   animation: slide-up var(--dur) var(--ease);
 }
 
-/* 液态光斑：轻微旋转让流动更自然 */
+/* 液态光斑：位移全部走合成层（translate3d） */
 @keyframes drift-1 {
-  to { transform: translate(100px, 70px) scale(1.18) rotate(10deg); }
+  to { transform: translate3d(100px, 70px, 0) scale(1.18) rotate(10deg); }
 }
 @keyframes drift-2 {
-  to { transform: translate(-120px, -60px) scale(1.12) rotate(-8deg); }
+  to { transform: translate3d(-120px, -60px, 0) scale(1.12) rotate(-8deg); }
 }
 @keyframes drift-3 {
-  to { transform: translate(-70px, 100px) scale(1.22) rotate(6deg); }
+  to { transform: translate3d(-70px, 100px, 0) scale(1.22) rotate(6deg); }
 }
 
 /* ---------- 顶栏 ---------- */
@@ -150,6 +145,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
+  font-family: var(--font-heading);
   font-size: 16px;
   font-weight: 600;
   letter-spacing: 0.06em;
@@ -166,7 +162,7 @@
   color: var(--bg-0);
   font-size: 12px;
   font-weight: 700;
-  box-shadow: 0 0 18px rgba(255, 255, 255, 0.25);
+  box-shadow: var(--glow-logo);
 }
 .brand__name--short {
   display: none;
@@ -229,9 +225,11 @@
   margin-bottom: var(--sp-4);
 }
 .calendar__title {
+  font-family: var(--font-heading);
   font-size: 20px;
   font-weight: 600;
   letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
 }
 .calendar__nav {
   display: flex;
@@ -250,6 +248,10 @@
   color: var(--ink-1);
   font-size: 15px;
   transition: background var(--dur-fast), border-color var(--dur-fast), color var(--dur-fast), transform 0.12s var(--ease);
+}
+.icon-btn svg {
+  width: 16px;
+  height: 16px;
 }
 .icon-btn:hover {
   background: var(--glass-bg-hover);
@@ -320,6 +322,7 @@
   color: var(--ink-3);
 }
 .on-this-day__title {
+  font-family: var(--font-heading);
   font-size: 14.5px;
   font-weight: 600;
   margin-top: 4px;
@@ -344,6 +347,7 @@
   gap: 3px;
   font-size: 14px;
   color: var(--ink-1);
+  font-variant-numeric: tabular-nums;
   animation: rise-in 0.3s var(--ease) backwards;
   transition: background var(--dur-fast), border-color var(--dur-fast), color var(--dur-fast), transform 0.12s var(--ease);
 }
@@ -363,7 +367,7 @@
   color: var(--ink-3);
 }
 .day-cell--today {
-  border-color: rgba(255, 255, 255, 0.35);
+  border-color: var(--line-accent);
   color: var(--ink-0);
   font-weight: 600;
 }
@@ -371,7 +375,7 @@
   background: var(--ink-0);
   color: var(--bg-0);
   font-weight: 600;
-  box-shadow: 0 0 22px rgba(255, 255, 255, 0.28);
+  box-shadow: var(--glow-selected);
 }
 .day-cell--selected:hover {
   background: var(--ink-0);
@@ -403,12 +407,15 @@
   gap: var(--sp-3);
 }
 .editor__date-text {
+  font-family: var(--font-heading);
   font-size: 18px;
   font-weight: 600;
   letter-spacing: 0.03em;
+  font-variant-numeric: tabular-nums;
 }
 .editor__date-short {
   display: none;
+  font-family: var(--font-heading);
   font-size: 18px;
   font-weight: 600;
   letter-spacing: 0.03em;
@@ -432,12 +439,13 @@
   font-size: 16.5px;
   line-height: 1.9;
   color: var(--ink-0);
+  caret-color: var(--ink-0);
   outline: none;
   transition: border-color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease);
 }
 .editor__body:focus {
-  border-color: rgba(255, 255, 255, 0.3);
-  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.05);
+  border-color: var(--line-accent);
+  box-shadow: 0 0 0 3px var(--focus-soft);
 }
 .editor__body::placeholder {
   color: var(--ink-3);
@@ -601,7 +609,8 @@
 .editor__toolbar {
   display: flex;
   align-items: center;
-  gap: 12px;
+  flex-wrap: wrap;
+  gap: 8px 12px;
 }
 .seg {
   display: flex;
@@ -650,7 +659,8 @@
 /* 已上传云端：比本地「已保存」更淡，避免抢注意力 */
 .editor__status--cloud {
   color: var(--ink-3);
-}@keyframes pulse {
+}
+@keyframes pulse {
   50% { opacity: 0.4; }
 }
 
@@ -785,14 +795,15 @@
   padding: 8px 12px;
   border-radius: 12px;
   background: var(--banner-bg);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
   border: 1px solid var(--line);
+  box-shadow: inset 0 1px 0 var(--glass-highlight);
 }
 .timeline-year__title {
+  font-family: var(--font-heading);
   font-size: 20px;
   font-weight: 700;
   letter-spacing: 0.05em;
+  font-variant-numeric: tabular-nums;
 }
 .timeline-year__count {
   font-size: 12px;
@@ -804,6 +815,9 @@
   overflow: hidden;
   border-radius: var(--radius-m);
   touch-action: pan-y;
+  /* 长列表只渲染视口附近条目，滚动更稳 */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 92px;
 }
 .swipe-delete {
   position: absolute;
@@ -840,6 +854,10 @@
   animation: rise-in 0.35s var(--ease) backwards;
   transition: background var(--dur-fast), border-color var(--dur-fast), transform var(--dur-fast);
 }
+.timeline-item--dragging {
+  transition: none;
+  cursor: grabbing;
+}
 .timeline-item:hover {
   background: var(--glass-bg-hover);
   border-color: var(--line-strong);
@@ -870,6 +888,7 @@
   min-width: 0;
 }
 .timeline-item__title {
+  font-family: var(--font-heading);
   font-size: 16px;
   font-weight: 600;
   margin-top: 2px;
@@ -1105,8 +1124,8 @@
     padding: 8px var(--sp-3) calc(8px + env(safe-area-inset-bottom));
     gap: 4px;
     background: var(--nav-bg);
-    backdrop-filter: blur(20px) saturate(140%);
-    -webkit-backdrop-filter: blur(20px) saturate(140%);
+    backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(140%);
     border-top: 1px solid var(--line);
   }
   .bottomnav__item {
@@ -1151,10 +1170,12 @@
   .account-card__actions .btn {
     flex: 1;
   }
-  /* 移动端降低模糊光斑开销，保证滚动流畅 */
+  /* 移动端降低模糊光斑开销，保证滚动流畅；光斑改为静态更省电 */
   .blob {
-    filter: blur(60px);
+    filter: blur(48px);
     opacity: 0.4;
+    animation: none;
+    will-change: auto;
   }
   /* ---- 竖屏适配 ---- */
 
@@ -1215,8 +1236,18 @@
     border-radius: 14px;
   }
   .bottomnav__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
     font-size: 24px;
     line-height: 1;
+  }
+  .bottomnav__icon svg {
+    width: 22px;
+    height: 22px;
+    display: block;
   }
   /* 日历：允许竖向滚动但横向手势留给翻页 */
   .calendar-wrap {

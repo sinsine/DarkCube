@@ -2,6 +2,7 @@
    墨辰日记 · 设计令牌 — 纯黑白灰（暗色为默认）
    ============================================================ */
 :root {
+  color-scheme: dark;
   /* 色板：近黑背景 → 灰阶 → 白 */
   --bg-0: #0a0a0a;
   --bg-1: #111111;
@@ -18,7 +19,7 @@
   --glass-bg: rgba(255, 255, 255, 0.045);
   --glass-bg-hover: rgba(255, 255, 255, 0.08);
   --glass-bg-active: rgba(255, 255, 255, 0.12);
-  --glass-blur: 20px;
+  --glass-blur: 16px;
 
   /* 输入区 / 内嵌面板背景 */
   --field-bg: rgba(0, 0, 0, 0.28);
@@ -29,6 +30,12 @@
   --scroll-thumb: rgba(255, 255, 255, 0.14);
   --scroll-thumb-hover: rgba(255, 255, 255, 0.26);
   --focus-ring: rgba(255, 255, 255, 0.55);
+  --focus-soft: rgba(255, 255, 255, 0.07);
+  --line-accent: rgba(255, 255, 255, 0.35);
+  --glass-highlight: rgba(255, 255, 255, 0.06);
+  --glow-selected: 0 0 22px rgba(255, 255, 255, 0.28);
+  --glow-logo: 0 0 18px rgba(255, 255, 255, 0.25);
+  --dot-ring: rgba(255, 255, 255, 0.1);
   --code-bg: rgba(255, 255, 255, 0.08);
 
   /* 液态背景 */
@@ -80,6 +87,7 @@
 
 /* ---------- 日间模式：黑白反转 ---------- */
 :root[data-theme='light'] {
+  color-scheme: light;
   --bg-0: #f4f4f4;
   --bg-1: #ececec;
   --bg-2: #e0e0e0;
@@ -104,6 +112,12 @@
   --scroll-thumb: rgba(0, 0, 0, 0.16);
   --scroll-thumb-hover: rgba(0, 0, 0, 0.3);
   --focus-ring: rgba(0, 0, 0, 0.5);
+  --focus-soft: rgba(0, 0, 0, 0.07);
+  --line-accent: rgba(0, 0, 0, 0.3);
+  --glass-highlight: rgba(255, 255, 255, 0.6);
+  --glow-selected: 0 0 18px rgba(0, 0, 0, 0.16);
+  --glow-logo: 0 0 14px rgba(0, 0, 0, 0.12);
+  --dot-ring: rgba(0, 0, 0, 0.08);
   --code-bg: rgba(0, 0, 0, 0.06);
 
   --bg-glow-1: #ffffff;
@@ -116,4 +130,11 @@
 
   --shadow-glass: 0 10px 40px rgba(0, 0, 0, 0.1);
   --shadow-soft: 0 4px 24px rgba(0, 0, 0, 0.07);
+}
+
+/* 小屏降低毛玻璃半径，减少滚动时合成开销 */
+@media (max-width: 720px) {
+  :root {
+    --glass-blur: 10px;
+  }
 }

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import type { DiaryEntry } from '../../core/types'
 import { formatDateDot, pad2 } from '../../core/date'
 import { countWords, deriveTitle, renderMarkdown, transformMarkdown, type MdOp } from '../../core/markdown'
@@ -9,6 +9,7 @@ import { formatDate, t } from '../../core/i18n'
 import { isNativeApp } from '../../core/platform'
 import { MarkdownToolbar } from '../components/MarkdownToolbar'
 import { DeleteConfirmDialog } from '../components/DeleteConfirmDialog'
+import { IconCalendar } from '../icons'
 
 interface EditorViewProps {
   date: string
@@ -249,7 +250,12 @@ export function EditorView({
     onChangeDate(`${dt.getFullYear()}-${pad2(dt.getMonth() + 1)}-${pad2(dt.getDate())}`)
   }
 
-  const words = countWords(text)
+  const deferredText = useDeferredValue(text)
+  const words = useMemo(() => countWords(deferredText), [deferredText])
+  const previewHtml = useMemo(
+    () => (mode === 'preview' ? renderMarkdown(text) : ''),
+    [mode, text]
+  )
   const statusLabel =
     status === 'saving'
       ? t('editor.saving')
@@ -279,7 +285,7 @@ export function EditorView({
             title={t('editor.jumpDate')}
             aria-label={t('editor.jumpDate')}
           >
-            📅
+            <IconCalendar />
           </button>
           <span style={{ flex: 1 }} />
           {entry ? (
@@ -454,7 +460,7 @@ export function EditorView({
           <div
             className={`editor__preview md-body${appMode ? ' editor__preview--tap' : ''}`}
             onClick={appMode ? () => setMode('edit') : undefined}
-            dangerouslySetInnerHTML={{ __html: renderMarkdown(text) }}
+            dangerouslySetInnerHTML={{ __html: previewHtml }}
           />
         )}
 

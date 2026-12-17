@@ -309,7 +309,8 @@ export default function App() {
     }
   }, [settings, refreshSyncState, refreshEntries])
 
-  /** 用户完成冲突裁决：应用结果并立即推送 */  const handleResolveConflicts = useCallback(
+  /** 用户完成冲突裁决：应用结果并立即推送 */
+  const handleResolveConflicts = useCallback(
     async (resolutions: ConflictResolution[]) => {
       const list = pendingConflicts
       setPendingConflicts([])
@@ -344,6 +345,9 @@ export default function App() {
   useEffect(() => {
     document.documentElement.dataset.theme = theme
     localStorage.setItem('darkcube-theme', theme)
+    // 移动端状态栏 / PWA 标题栏颜色跟随主题
+    const meta = document.querySelector('meta[name="theme-color"]')
+    if (meta) meta.setAttribute('content', theme === 'dark' ? '#0a0a0a' : '#f4f4f4')
   }, [theme])
 
   // 同步进行中标记的 ref 镜像（供防抖回调读取最新值）
@@ -536,6 +540,18 @@ export default function App() {
     setView('editor')
   }, [])
 
+  // 稳定引用：避免 App 每次刷新都让时间线条目重新渲染
+  const handleOpenPreview = useCallback(
+    (date: string) => openEditor(date, 'preview'),
+    [openEditor]
+  )
+  const handleDeleteDate = useCallback(
+    (date: string) => {
+      void handleDeleteEntry(date)
+    },
+    [handleDeleteEntry]
+  )
+
   const entry = entries.find((e) => e.date === selectedDate) ?? null
 
   return (
@@ -562,7 +578,7 @@ export default function App() {
               entries={entries}
               selectedDate={selectedDate}
               onPickDate={openEditor}
-              onOpenPreview={(d) => openEditor(d, 'preview')}
+              onOpenPreview={handleOpenPreview}
             />
           )}
           {view === 'editor' && (
@@ -573,15 +589,15 @@ export default function App() {
               onChangeDate={setSelectedDate}
               onEntrySaved={handleEntrySaved}
               cloudStatus={loggedIn && settings?.autoUpload !== false ? cloudStatus : 'idle'}
-              onDelete={(d) => void handleDeleteEntry(d)}
+              onDelete={handleDeleteDate}
             />
           )}
           {view === 'timeline' && (
             <TimelineView
               entries={entries}
               conflictCount={conflictCount}
-              onOpen={(d) => openEditor(d, 'preview')}
-              onDelete={(d) => void handleDeleteEntry(d)}
+              onOpen={handleOpenPreview}
+              onDelete={handleDeleteDate}
             />
           )}
           {view === 'settings' && (

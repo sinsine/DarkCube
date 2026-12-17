@@ -37,8 +37,9 @@ export function CalendarView({ entries, selectedDate, onPickDate, onOpenPreview 
   const touchX = useRef<number | null>(null)
   const touchY = useRef<number | null>(null)
   const animTimer = useRef<number | undefined>(undefined)
-  const [dragX, setDragX] = useState(0)
-  const [dragging, setDragging] = useState(false)
+  const rafRef = useRef<number | undefined>(undefined)
+  const pendingDrag = useRef(0)
+  const draggingRef = useRef(false)
   // 滑动翻页后不再播放渐显动画（只保留滑动过渡）；
   // 通过「在挂载时一次性决定」避免动画类中途切换导致的二次播放
   const [suppressAnim, setSuppressAnim] = useState(false)
@@ -46,13 +47,14 @@ export function CalendarView({ entries, selectedDate, onPickDate, onOpenPreview 
   useEffect(() => {
     return () => {
       if (animTimer.current !== undefined) clearTimeout(animTimer.current)
+      if (rafRef.current !== undefined) cancelAnimationFrame(rafRef.current)
     }
   }, [])
 
   const grid = useMemo(() => buildMonthGrid(cursor.year, cursor.month), [cursor])
   const hasEntry = useMemo(() => new Set(entries.map((e) => e.date)), [entries])
 
-  /** 那年今天：往年同月同日的一篇日记（多篇时随机挑一年） */
+  /** 那年今天：往年同月同日的一篇日记（多篇时按日期稳定挑一年，避免刷新时卡片跳变） */
   const onThisDay = useMemo(() => {
     const todayYear = Number(today.slice(0, 4))
     const md = today.slice(5) // MM-DD
@@ -60,9 +62,36 @@ export function CalendarView({ entries, selectedDate, onPickDate, onOpenPreview 
       (e) => e.date.slice(5) === md && Number(e.date.slice(0, 4)) < todayYear
     )
     if (past.length === 0) return null
-    const pick = past[Math.floor(Math.random() * past.length)]
+    let seed = 0
+    for (let i = 0; i < today.length; i++) {
+      seed = (seed * 31 + today.charCodeAt(i)) >>> 0
+    }
+    const pick = past[seed % past.length]
     return { pick, yearsAgo: todayYear - Number(pick.date.slice(0, 4)) }
   }, [entries, today])
+
+  /** 直接写 DOM transform，避免拖动时整月格子反复重渲染 */
+  function applyDrag(x: number) {
+    const el = gridRef.current
+    if (el) el.style.transform = `translateX(${x}px)`
+  }
+
+  function setTransition(on: boolean) {
+    const el = gridRef.current
+    if (el) el.style.transition = on ? '' : 'none'
+  }
+
+  function cancelGesture() {
+    if (animTimer.current !== undefined) {
+      clearTimeout(animTimer.current)
+      animTimer.current = undefined
+    }
+    if (rafRef.current !== undefined) {
+      cancelAnimationFrame(rafRef.current)
+      rafRef.current = undefined
+    }
+    draggingRef.current = false
+  }
 
   /** 切换月份：按钮导航恢复渐显动画；滑动翻页会在之后覆盖为抑制 */
   function move(delta: number) {
@@ -75,7 +104,17 @@ export function CalendarView({ entries, selectedDate, onPickDate, onOpenPreview 
     })
   }
 
+  function moveByButton(delta: number) {
+    cancelGesture()
+    setTransition(true)
+    applyDrag(0)
+    move(delta)
+  }
+
   function backToToday() {
+    cancelGesture()
+    setTransition(true)
+    applyDrag(0)
     setSuppressAnim(false)
     const next = todayCursor()
     savedCursor = next
@@ -83,9 +122,9 @@ export function CalendarView({ entries, selectedDate, onPickDate, onOpenPreview 
   }
 
   function onTouchStart(e: React.TouchEvent) {
+    cancelGesture()
     touchX.current = e.touches[0].clientX
     touchY.current = e.touches[0].clientY
-    setDragging(true)
   }
 
   function onTouchMove(e: React.TouchEvent) {
@@ -94,7 +133,17 @@ export function CalendarView({ entries, selectedDate, onPickDate, onOpenPreview 
     const dy = e.touches[0].clientY - touchY.current
     // 横向为主时跟随手指拖动
     if (Math.abs(dx) > Math.abs(dy)) {
-      setDragX(Math.max(-260, Math.min(260, dx)))
+      if (!draggingRef.current) {
+        draggingRef.current = true
+        setTransition(false)
+      }
+      pendingDrag.current = Math.max(-260, Math.min(260, dx))
+      if (rafRef.current === undefined) {
+        rafRef.current = requestAnimationFrame(() => {
+          rafRef.current = undefined
+          applyDrag(pendingDrag.current)
+        })
+      }
     }
   }
 
@@ -104,26 +153,35 @@ export function CalendarView({ entries, selectedDate, onPickDate, onOpenPreview 
     const dy = e.changedTouches[0].clientY - touchY.current
     touchX.current = null
     touchY.current = null
-    setDragging(false)
+    const wasDragging = draggingRef.current
+    draggingRef.current = false
+    if (rafRef.current !== undefined) {
+      cancelAnimationFrame(rafRef.current)
+      rafRef.current = undefined
+    }
+    if (!wasDragging) return
 
     if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.3) {
       const dir = dx < 0 ? 1 : -1 // 左滑→下月，右滑→上月
       const width = gridRef.current?.clientWidth ?? 320
       // 先滑出屏幕，再切换月份并反向滑入
-      setDragX(dir * -width)
+      setTransition(true)
+      applyDrag(dir * -width)
       animTimer.current = window.setTimeout(() => {
+        animTimer.current = undefined
         move(dir)
         // 覆盖 move 的恢复：滑动翻页的新月份只做滑动过渡，不播放渐显动画
         setSuppressAnim(true)
-        setDragging(true) // 无过渡，先放到反方向
-        setDragX(dir * width)
+        setTransition(false)
+        applyDrag(dir * width)
         requestAnimationFrame(() => {
-          setDragging(false)
-          setDragX(0)
+          setTransition(true)
+          requestAnimationFrame(() => applyDrag(0))
         })
       }, 230)
     } else {
-      setDragX(0) // 回弹
+      setTransition(true)
+      applyDrag(0) // 回弹
     }
   }
 
@@ -134,23 +192,24 @@ export function CalendarView({ entries, selectedDate, onPickDate, onOpenPreview 
         onTouchStart={onTouchStart}
         onTouchMove={onTouchMove}
         onTouchEnd={onTouchEnd}
+        onTouchCancel={onTouchEnd}
       >
         <div className="calendar__head">
           <div className="calendar__title">{formatMonth(grid.year, grid.month)}</div>
           <div className="calendar__nav">
-            <button className="icon-btn" onClick={() => move(-12)} aria-label={t('calendar.prevYear')} title={t('calendar.prevYear')}>
+            <button className="icon-btn" onClick={() => moveByButton(-12)} aria-label={t('calendar.prevYear')} title={t('calendar.prevYear')}>
               ‹‹
             </button>
-            <button className="icon-btn" onClick={() => move(-1)} aria-label={t('calendar.prevMonth')}>
+            <button className="icon-btn" onClick={() => moveByButton(-1)} aria-label={t('calendar.prevMonth')}>
               ‹
             </button>
             <button className="icon-btn" onClick={backToToday} aria-label={t('calendar.today')} title={t('calendar.today')}>
               {t('calendar.todayBtn')}
             </button>
-            <button className="icon-btn" onClick={() => move(1)} aria-label={t('calendar.nextMonth')}>
+            <button className="icon-btn" onClick={() => moveByButton(1)} aria-label={t('calendar.nextMonth')}>
               ›
             </button>
-            <button className="icon-btn" onClick={() => move(12)} aria-label={t('calendar.nextYear')} title={t('calendar.nextYear')}>
+            <button className="icon-btn" onClick={() => moveByButton(12)} aria-label={t('calendar.nextYear')} title={t('calendar.nextYear')}>
               ››
             </button>
           </div>
@@ -166,8 +225,7 @@ export function CalendarView({ entries, selectedDate, onPickDate, onOpenPreview 
 
         <div
           ref={gridRef}
-          className={`calendar__grid${dragging ? ' calendar__grid--dragging' : ''}${suppressAnim ? ' calendar__grid--no-anim' : ''}`}
-          style={{ transform: `translateX(${dragX}px)` }}
+          className={`calendar__grid${suppressAnim ? ' calendar__grid--no-anim' : ''}`}
         >
           {grid.cells.map((date, i) => {
             if (!date) return <div key={`blank-${i}`} className="day-cell day-cell--blank" />

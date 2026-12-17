@@ -11,6 +11,53 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '2.4.0',
+    tag: 'v2.4.0',
+    date: '2026-12-17',
+    notes: {
+      'zh-CN': [
+        '流畅度：日历左右滑动改为直接驱动位移动画，不再逐帧重渲染整个月历，跟手度更好',
+        '流畅度：时间线条目独立缓存，长列表按视口渲染；左滑删除拖动时不再逐帧触发界面重渲染',
+        '流畅度：长日记的字数统计延后更新，输入更顺；Markdown 预览结果会缓存，不再反复解析',
+        '性能：去掉按钮、标签和时间线卡片上叠加的毛玻璃模糊；移动端背景光斑改为静态并降低模糊开销',
+        '修正：系统开启「减少动态效果」时，动画会正确停止而不是继续循环',
+        '美观：底部导航与主题切换换成统一的线性图标；标题字体设置应用到更多标题位置',
+        '美观：弹窗内容过高时可以滚动；浅色模式下的选中、聚焦光效更清晰；状态栏颜色跟随主题',
+        '修正：「那年今天」卡片不再在保存日记后随机跳动'
+      ],
+      'zh-TW': [
+        '流暢度：日曆左右滑動改為直接驅動位移動畫，不再逐幀重新繪製整個月曆，手感更跟手',
+        '流暢度：時間線條目獨立快取，長列表依視口渲染；左滑刪除拖曳時不再逐幀觸發介面重繪',
+        '流暢度：長日記的字數統計延後更新，輸入更順；Markdown 預覽結果會快取，不再反覆解析',
+        '效能：移除按鈕、標籤和時間線卡片上疊加的毛玻璃模糊；行動端背景光斑改為靜態並降低模糊開銷',
+        '修正：系統開啟「減少動態效果」時，動畫會正確停止而不是繼續循環',
+        '美觀：底部導覽與主題切換換成統一的線性圖示；標題字型設定套用到更多標題位置',
+        '美觀：彈窗內容過高時可以捲動；淺色模式下的選取、聚焦光效更清晰；狀態列顏色跟隨主題',
+        '修正：「那年今天」卡片不再在儲存日記後隨機跳動'
+      ],
+      en: [
+        'Smoothness: calendar swiping now drives the slide animation directly instead of re-rendering the whole month every frame',
+        'Smoothness: timeline items are cached individually and long lists only render near the viewport; swipe-to-delete no longer triggers per-frame React renders',
+        'Smoothness: word counting for long entries is deferred so typing stays responsive; Markdown preview output is memoized',
+        'Performance: removed nested backdrop blur from buttons, chips and timeline cards; the ambient blobs are static on mobile and use a lighter blur',
+        'Fix: animations now stop properly when the system requests reduced motion instead of looping',
+        'Polish: bottom navigation and the theme toggle use consistent line icons; the heading font setting applies to more headings',
+        'Polish: tall dialogs scroll instead of clipping; selection and focus glows read better in light mode; the status bar color follows the theme',
+        'Fix: the “On This Day” card no longer picks a different entry every time an entry is saved'
+      ],
+      ja: [
+        '快適さ：カレンダーのスワイプは毎フレーム月全体を再描画せず、スライドアニメーションを直接動かすようにしました',
+        '快適さ：タイムラインの各項目を個別にキャッシュし、長い一覧も表示範囲付近だけ描画。左スワイプ削除のドラッグで毎フレーム再描画しなくなりました',
+        '快適さ：長文の文字数カウントは遅延更新になり入力が軽くなり、Markdown プレビューはキャッシュされます',
+        '性能：ボタン・チップ・タイムラインカードに重ねていたぼかしを削減。モバイルでは背景の光を静止させ、ぼかしも軽くしました',
+        '修正：システムの「動きを減らす」設定でアニメーションがきちんと止まるようになりました',
+        '見た目：ボトムナビとテーマ切替を統一したラインアイコンに変更。見出しフォント設定をより多くの見出しに適用',
+        '見た目：高いダイアログがスクロールできるようになり、ライトモードの選択・フォーカス光も見やすくなりました。ステータスバーの色もテーマに追従',
+        '修正：「この日の過去」カードが保存のたびに別の日記へ切り替わらなくなりました'
+      ]
+    }
+  },
+  {
     version: '2.3.0',
     tag: 'v2.3.0',
     date: '2026-11-05',

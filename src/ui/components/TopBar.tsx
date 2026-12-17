@@ -1,6 +1,7 @@
 import type { GitHubSettings, ViewId } from '../../core/types'
 import { version } from '../../../package.json'
 import { getLang, t } from '../../core/i18n'
+import { IconCalendar, IconMoon, IconSettings, IconSun, IconTimeline, IconWrite } from '../icons'
 
 interface TopBarProps {
   view: ViewId
@@ -43,7 +44,7 @@ export function TopBar({
         <span className="brand__version">v{version}</span>
       </div>
 
-      <nav className="topbar__nav glass-panel--flat" aria-label={t('nav.settings')}>
+      <nav className="topbar__nav glass-panel--flat" aria-label={t('nav.main')}>
         {NAV_ITEMS.map((item) => (
           <button
             key={item.id}
@@ -62,7 +63,7 @@ export function TopBar({
           title={theme === 'dark' ? t('topbar.theme.light') : t('topbar.theme.dark')}
           aria-label={theme === 'dark' ? t('topbar.theme.light') : t('topbar.theme.dark')}
         >
-          {theme === 'dark' ? '☀' : '☾'}
+          {theme === 'dark' ? <IconSun /> : <IconMoon />}
         </button>
         <button className="btn btn--primary topbar__write" onClick={onWrite}>
           {t('nav.write')}
@@ -95,27 +96,27 @@ interface BottomNavProps {
   onWrite: () => void
 }
 
-const MOBILE_ITEMS: { id: ViewId; labelKey: string; glyph: string }[] = [
-  { id: 'calendar', labelKey: 'nav.calendar', glyph: '◫' },
-  { id: 'editor', labelKey: 'nav.write', glyph: '✎' },
-  { id: 'timeline', labelKey: 'nav.timeline', glyph: '≡' },
-  { id: 'settings', labelKey: 'nav.settings', glyph: '⚙' }
+const MOBILE_ITEMS: { id: ViewId; labelKey: string; icon: typeof IconCalendar }[] = [
+  { id: 'calendar', labelKey: 'nav.calendar', icon: IconCalendar },
+  { id: 'editor', labelKey: 'nav.write', icon: IconWrite },
+  { id: 'timeline', labelKey: 'nav.timeline', icon: IconTimeline },
+  { id: 'settings', labelKey: 'nav.settings', icon: IconSettings }
 ]
 
 /** 底部导航（移动端） */
 export function BottomNav({ view, onNavigate, onWrite }: BottomNavProps) {
   return (
-    <nav className="bottomnav" aria-label={t('nav.settings')}>
-      {MOBILE_ITEMS.map((item) => (
+    <nav className="bottomnav" aria-label={t('nav.main')}>
+      {MOBILE_ITEMS.map(({ id, labelKey, icon: Icon }) => (
         <button
-          key={item.id}
-          className={`bottomnav__item${view === item.id ? ' bottomnav__item--active' : ''}`}
-          onClick={() => (item.id === 'editor' ? onWrite() : onNavigate(item.id))}
+          key={id}
+          className={`bottomnav__item${view === id ? ' bottomnav__item--active' : ''}`}
+          onClick={() => (id === 'editor' ? onWrite() : onNavigate(id))}
         >
           <span className="bottomnav__icon" aria-hidden="true">
-            {item.glyph}
+            <Icon />
           </span>
-          <span className="bottomnav__label">{t(item.labelKey)}</span>
+          <span className="bottomnav__label">{t(labelKey)}</span>
         </button>
       ))}
     </nav>

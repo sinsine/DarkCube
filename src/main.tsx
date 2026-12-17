@@ -11,8 +11,10 @@ import './styles/glass.css'
 import './styles/app.css'
 
 // 渲染前应用主题 / 字体 / 缩放，避免首屏闪烁
-document.documentElement.dataset.theme =
-  localStorage.getItem('darkcube-theme') === 'dark' ? 'dark' : 'light'
+const initialTheme = localStorage.getItem('darkcube-theme') === 'dark' ? 'dark' : 'light'
+document.documentElement.dataset.theme = initialTheme
+const themeMeta = document.querySelector('meta[name="theme-color"]')
+if (themeMeta) themeMeta.setAttribute('content', initialTheme === 'dark' ? '#0a0a0a' : '#f4f4f4')
 applyFonts(loadFonts())
 applyZoom(loadZoom())
 
